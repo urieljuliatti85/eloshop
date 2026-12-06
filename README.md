@@ -4,7 +4,7 @@ E-commerce e Marketplace dedicado ao público que fabrica artesanato e produtos 
 
 ## Stack
 
-* Ruby 3.3.11 / Rails 8.1
+* Ruby 3.3.14 / Rails 8.1
 * PostgreSQL 16
 * Hotwire (Turbo + Stimulus)
 * Tailwind CSS
@@ -15,7 +15,7 @@ E-commerce e Marketplace dedicado ao público que fabrica artesanato e produtos 
 
 ## Requisitos
 
-* Ruby `3.3.11` (veja `.ruby-version`)
+* Ruby `3.3.14` (veja `.ruby-version`)
 * Docker (para subir o PostgreSQL local)
 
 ## Configuração inicial
