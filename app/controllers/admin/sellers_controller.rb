@@ -1,6 +1,6 @@
 module Admin
   class SellersController < BaseController
-    before_action :set_seller, only: %i[show approve suspend hide unhide showcase unshowcase]
+    before_action :set_seller, only: %i[show approve suspend hide unhide showcase unshowcase accept_terms]
 
     def index
       @sellers_in_risk = Seller.approved.where.not(id: Seller.accepted_current_terms_ids).count
@@ -81,6 +81,17 @@ module Admin
       redirect_to admin_seller_path(@seller), notice: @seller.distributor? ? "Armarinho retirado da vitrine de insumos." : "Ateliê retirado da vitrine."
     rescue Seller::VerificationRequired => e
       redirect_to admin_seller_path(@seller), alert: e.message
+    end
+
+    # Só vitrine sem conta (sem nenhum usuário): o aceite fica registrado como
+    # do admin, nunca como do artesão. Quem tem conta aceita pelo painel.
+    def accept_terms
+      if @seller.users.exists?
+        redirect_to admin_seller_path(@seller), alert: "Este vendedor tem conta e aceita os termos pelo painel."
+      else
+        SellerTermsAcceptance.record_by_admin!(admin: Current.user, seller: @seller, request: request)
+        redirect_to admin_seller_path(@seller), notice: "Termos registrados como aceitos pelo admin."
+      end
     end
 
     private

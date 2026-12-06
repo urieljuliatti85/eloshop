@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -129,7 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.index ["decided_by_user_id"], name: "index_category_suggestions_on_decided_by_user_id"
     t.index ["normalized_key"], name: "index_category_suggestions_on_pending_key", unique: true, where: "((status)::text = 'pending'::text)"
     t.index ["status", "created_at"], name: "index_category_suggestions_on_status_and_created_at"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'accepted'::character varying, 'rejected'::character varying]::text[])", name: "category_suggestions_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'accepted'::character varying::text, 'rejected'::character varying::text])", name: "category_suggestions_status_check"
   end
 
   create_table "coupons", force: :cascade do |t|
@@ -215,7 +215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.string "icon_type", default: "other", null: false
     t.index "lower((name)::text)", name: "index_materials_on_lower_name", unique: true
     t.index ["slug"], name: "index_materials_on_slug", unique: true
-    t.check_constraint "icon_type IN ('yarn', 'fabric', 'ribbon', 'notions', 'wood', 'clay', 'other')", name: "materials_icon_type_check"
+    t.check_constraint "icon_type::text = ANY (ARRAY['yarn'::character varying, 'fabric'::character varying, 'ribbon'::character varying, 'notions'::character varying, 'wood'::character varying, 'clay'::character varying, 'other'::character varying]::text[])", name: "materials_icon_type_check"
   end
 
   create_table "mercado_pago_test_accounts", force: :cascade do |t|
@@ -344,7 +344,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.check_constraint "amount_cents > 0", name: "payment_refunds_amount_check"
     t.check_constraint "application_fee_amount_cents >= 0 AND application_fee_amount_cents <= amount_cents", name: "payment_refunds_fee_check"
     t.check_constraint "settlement::text <> 'manual'::text OR recorded_by_id IS NOT NULL AND char_length(btrim(manual_reference)) >= 3 AND char_length(btrim(manual_reference)) <= 500", name: "payment_refunds_manual_proof_check"
-    t.check_constraint "settlement::text = ANY (ARRAY['gateway'::character varying, 'manual'::character varying]::text[])", name: "payment_refunds_settlement_check"
+    t.check_constraint "settlement::text = ANY (ARRAY['gateway'::character varying::text, 'manual'::character varying::text])", name: "payment_refunds_settlement_check"
     t.check_constraint "status::text = ANY (ARRAY['processing'::character varying::text, 'approved'::character varying::text, 'failed'::character varying::text])", name: "payment_refunds_status_check"
   end
 
@@ -499,7 +499,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.check_constraint "fixed_shipping_interstate_cents IS NULL OR fixed_shipping_interstate_cents > 0", name: "products_fixed_shipping_interstate_cents_check"
     t.check_constraint "fixed_shipping_interstate_estimated_days IS NULL OR fixed_shipping_interstate_estimated_days > 0", name: "products_fixed_shipping_interstate_days_check"
     t.check_constraint "min_order_quantity >= 1 AND min_order_quantity <= 100000", name: "products_min_order_quantity_check"
-    t.check_constraint "sale_unit IS NULL OR (sale_unit::text = ANY (ARRAY['unit'::character varying, 'pack'::character varying, 'meter'::character varying, 'kilogram'::character varying, 'roll'::character varying, 'box'::character varying]::text[]))", name: "products_sale_unit_check"
+    t.check_constraint "sale_unit IS NULL OR (sale_unit::text = ANY (ARRAY['unit'::character varying::text, 'pack'::character varying::text, 'meter'::character varying::text, 'kilogram'::character varying::text, 'roll'::character varying::text, 'box'::character varying::text]))", name: "products_sale_unit_check"
     t.check_constraint "sale_unit_detail IS NULL OR char_length(sale_unit_detail::text) <= 60", name: "products_sale_unit_detail_length_check"
     t.check_constraint "stock_quantity >= 0", name: "products_stock_quantity_check"
   end
@@ -527,7 +527,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.datetime "updated_at", null: false
     t.index ["author_type", "author_id"], name: "index_return_request_updates_on_author"
     t.index ["return_request_id"], name: "index_return_request_updates_on_return_request_id"
-    t.check_constraint "author_type::text = ANY (ARRAY['Customer'::character varying, 'User'::character varying]::text[])", name: "return_request_updates_author_type_check"
+    t.check_constraint "author_type::text = ANY (ARRAY['Customer'::character varying::text, 'User'::character varying::text])", name: "return_request_updates_author_type_check"
     t.check_constraint "body IS NULL OR char_length(body) <= 2000", name: "return_request_updates_body_length_check"
     t.check_constraint "char_length(btrim(COALESCE(body, ''::text))) >= 1 OR to_status IS NOT NULL", name: "return_request_updates_content_check"
   end
@@ -543,12 +543,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.datetime "updated_at", null: false
     t.virtual "protocol", type: :string, as: "((('ELO-'::text || ((EXTRACT(year FROM created_at))::integer)::text) || '-'::text) || lpad((id)::text, 6, '0'::text))", stored: true
     t.index ["protocol"], name: "index_return_requests_on_protocol", unique: true
-    t.index ["seller_order_id", "kind"], name: "index_return_requests_one_open_per_kind", unique: true, where: "((status)::text = ANY ((ARRAY['received'::character varying, 'in_progress'::character varying, 'awaiting_return'::character varying])::text[]))"
+    t.index ["seller_order_id", "kind"], name: "index_return_requests_one_open_per_kind", unique: true, where: "((status)::text = ANY (ARRAY[('received'::character varying)::text, ('in_progress'::character varying)::text, ('awaiting_return'::character varying)::text]))"
     t.index ["seller_order_id"], name: "index_return_requests_on_seller_order_id"
     t.index ["status", "respond_by"], name: "index_return_requests_on_status_and_respond_by"
     t.check_constraint "description IS NULL OR char_length(description) <= 2000", name: "return_requests_description_length_check"
-    t.check_constraint "kind::text = ANY (ARRAY['withdrawal'::character varying, 'product_issue'::character varying, 'delivery_issue'::character varying]::text[])", name: "return_requests_kind_check"
-    t.check_constraint "status::text = ANY (ARRAY['received'::character varying, 'in_progress'::character varying, 'awaiting_return'::character varying, 'resolved'::character varying, 'closed'::character varying]::text[])", name: "return_requests_status_check"
+    t.check_constraint "kind::text = ANY (ARRAY['withdrawal'::character varying::text, 'product_issue'::character varying::text, 'delivery_issue'::character varying::text])", name: "return_requests_kind_check"
+    t.check_constraint "status::text = ANY (ARRAY['received'::character varying::text, 'in_progress'::character varying::text, 'awaiting_return'::character varying::text, 'resolved'::character varying::text, 'closed'::character varying::text])", name: "return_requests_status_check"
   end
 
   create_table "reviews", force: :cascade do |t|
@@ -616,7 +616,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
   end
 
   create_table "seller_terms_acceptances", force: :cascade do |t|
-    t.bigint "user_id", null: false
+    t.bigint "user_id"
     t.bigint "seller_id", null: false
     t.string "terms_version", null: false
     t.text "terms_text", null: false
@@ -626,8 +626,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.text "user_agent"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "accepted_by_admin_id"
+    t.index ["accepted_by_admin_id"], name: "index_seller_terms_acceptances_on_accepted_by_admin_id"
+    t.index ["seller_id", "terms_version"], name: "index_seller_terms_acceptances_admin_seller_version", unique: true, where: "(user_id IS NULL)"
     t.index ["seller_id"], name: "index_seller_terms_acceptances_on_seller_id"
     t.index ["user_id", "terms_version"], name: "index_seller_terms_acceptances_on_user_id_and_terms_version", unique: true
+    t.check_constraint "user_id IS NOT NULL OR accepted_by_admin_id IS NOT NULL", name: "seller_terms_acceptances_has_acceptor"
   end
 
   create_table "sellers", force: :cascade do |t|
@@ -710,6 +714,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.index ["user_id"], name: "index_sessions_on_user_id"
   end
 
+  create_table "shipments", force: :cascade do |t|
+    t.string "carrier", null: false
+    t.string "service", null: false
+    t.string "status", default: "pending", null: false
+    t.string "tracking_code"
+    t.integer "shipping_cents", null: false
+    t.integer "estimated_days", null: false
+    t.datetime "shipped_at"
+    t.datetime "delivered_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "seller_order_id", null: false
+    t.datetime "customer_reported_delivered_at"
+    t.index ["seller_order_id"], name: "index_shipments_on_seller_order_id"
+    t.index ["tracking_code"], name: "index_shipments_on_tracking_code", unique: true
+  end
+
   create_table "shipping_label_events", force: :cascade do |t|
     t.bigint "shipping_label_id", null: false
     t.string "event", null: false
@@ -749,27 +770,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.datetime "attention_notified_at"
     t.index ["provider_order_id"], name: "index_shipping_labels_on_provider_order_id", unique: true
     t.index ["shipment_id"], name: "index_shipping_labels_on_shipment_id"
-    t.index ["shipment_id"], name: "index_shipping_labels_one_active_per_shipment", unique: true, where: "((status)::text = ANY ((ARRAY['draft'::character varying, 'cart_created'::character varying, 'purchasing'::character varying, 'purchased'::character varying])::text[]))"
-    t.check_constraint "(status::text = ANY (ARRAY['draft'::character varying, 'failed'::character varying, 'cancelled'::character varying]::text[])) OR provider_order_id IS NOT NULL", name: "shipping_labels_provider_order_check"
+    t.index ["shipment_id"], name: "index_shipping_labels_one_active_per_shipment", unique: true, where: "((status)::text = ANY (ARRAY[('draft'::character varying)::text, ('cart_created'::character varying)::text, ('purchasing'::character varying)::text, ('purchased'::character varying)::text]))"
+    t.check_constraint "(status::text = ANY (ARRAY['draft'::character varying::text, 'failed'::character varying::text, 'cancelled'::character varying::text])) OR provider_order_id IS NOT NULL", name: "shipping_labels_provider_order_check"
     t.check_constraint "height_cm > 0 AND width_cm > 0 AND length_cm > 0 AND weight_grams > 0", name: "shipping_labels_package_check"
-    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying, 'cart_created'::character varying, 'purchasing'::character varying, 'purchased'::character varying, 'cancelled'::character varying, 'failed'::character varying]::text[])", name: "shipping_labels_status_check"
-  end
-
-  create_table "shipments", force: :cascade do |t|
-    t.string "carrier", null: false
-    t.string "service", null: false
-    t.string "status", default: "pending", null: false
-    t.string "tracking_code"
-    t.integer "shipping_cents", null: false
-    t.integer "estimated_days", null: false
-    t.datetime "shipped_at"
-    t.datetime "delivered_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "seller_order_id", null: false
-    t.datetime "customer_reported_delivered_at"
-    t.index ["seller_order_id"], name: "index_shipments_on_seller_order_id"
-    t.index ["tracking_code"], name: "index_shipments_on_tracking_code", unique: true
+    t.check_constraint "status::text = ANY (ARRAY['draft'::character varying::text, 'cart_created'::character varying::text, 'purchasing'::character varying::text, 'purchased'::character varying::text, 'cancelled'::character varying::text, 'failed'::character varying::text])", name: "shipping_labels_status_check"
   end
 
   create_table "tags", force: :cascade do |t|
@@ -789,7 +793,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
     t.string "icon_type", default: "other", null: false
     t.index "lower((name)::text)", name: "index_techniques_on_lower_name", unique: true
     t.index ["slug"], name: "index_techniques_on_slug", unique: true
-    t.check_constraint "icon_type IN ('yarn', 'fabric', 'ribbon', 'notions', 'wood', 'clay', 'needlework', 'knotting', 'paint', 'other')", name: "techniques_icon_type_check"
+    t.check_constraint "icon_type::text = ANY (ARRAY['yarn'::character varying, 'fabric'::character varying, 'ribbon'::character varying, 'notions'::character varying, 'wood'::character varying, 'clay'::character varying, 'needlework'::character varying, 'knotting'::character varying, 'paint'::character varying, 'other'::character varying]::text[])", name: "techniques_icon_type_check"
   end
 
   create_table "users", force: :cascade do |t|
@@ -877,6 +881,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_11_120200) do
   add_foreign_key "seller_reports", "sellers"
   add_foreign_key "seller_terms_acceptances", "sellers"
   add_foreign_key "seller_terms_acceptances", "users"
+  add_foreign_key "seller_terms_acceptances", "users", column: "accepted_by_admin_id"
   add_foreign_key "sessions", "users"
   add_foreign_key "shipments", "seller_orders", on_delete: :cascade
   add_foreign_key "shipping_label_events", "shipping_labels"
