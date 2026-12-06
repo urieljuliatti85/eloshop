@@ -29,6 +29,7 @@ Rails.application.routes.draw do
         patch :unhide
         patch :showcase
         patch :unshowcase
+        post :accept_terms
       end
     end
 
