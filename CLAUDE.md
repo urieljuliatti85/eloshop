@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado atual do projeto
 
-Aplicação Rails 8.1 / Ruby 3.3.11 / PostgreSQL em desenvolvimento ativo. Fases 0–19 estão implementadas (catálogo, carrinho, checkout, pedidos, pagamento, cupons, admin, variantes, personalizações, avaliações, wishlist, SEO, API v1, segurança, performance, observabilidade). O sistema **já é um marketplace no código**: `Seller`, painel do vendedor, `SellerOrder` e split de comissão existem e estão testados (Fase 22 em andamento, Fase 23 concluída no código).
+Aplicação Rails 8.1 / Ruby 3.3.14 / PostgreSQL em desenvolvimento ativo. Fases 0–19 estão implementadas (catálogo, carrinho, checkout, pedidos, pagamento, cupons, admin, variantes, personalizações, avaliações, wishlist, SEO, API v1, segurança, performance, observabilidade). O sistema **já é um marketplace no código**: `Seller`, painel do vendedor, `SellerOrder` e split de comissão existem e estão testados (Fase 22 em andamento, Fase 23 concluída no código).
 
 Frentes abertas:
 
