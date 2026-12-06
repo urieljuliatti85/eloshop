@@ -1,5 +1,25 @@
 require "test_helper"
 
+# O Capybara 3.40 limpa o armazenamento do Chrome ao fim de cada teste com
+# `Storage.clearDataForOrigin origin: "*"`, e o Chrome 158 passou a recusar o
+# curinga ("* is not a valid URL"), o que derrubou todos os system tests.
+# Trocamos o curinga pela origem do servidor de teste, a única que os testes
+# usam. Tirar este módulo quando o Capybara corrigir o curinga.
+module ChromeStorageClearWithoutWildcard
+  private
+
+  def execute_cdp(cmd, params = {})
+    if cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+      origin = Capybara.current_session.server&.base_url
+      return if origin.blank?
+
+      params = params.merge(origin: origin)
+    end
+    super
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageClearWithoutWildcard)
+
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # Sem isso, o Chrome passa a bloquear cliques em qualquer teste que logue
   # (formulário com campo password) mais de duas vezes na mesma sessão do
