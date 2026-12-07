@@ -6,7 +6,8 @@ require "rails_helper"
 # listagem de peças vem do sistema. Outros ateliês seguem a vitrine padrão.
 RSpec.describe "Seller custom page", type: :request do
   let(:seller) do
-    Seller.create!(name: "A Provocativa", owner_full_name: "Dona da Provocativa", cpf: generate_valid_cpf).tap(&:showcase!)
+    Seller.create!(name: "A Provocativa", owner_full_name: "Dona da Provocativa", cpf: generate_valid_cpf,
+                   whatsapp_number: "5511999990000").tap(&:showcase!)
   end
   let!(:product) do
     Product.create!(seller: seller, name: "Caneca do gato", sku: "PROV-001", price_cents: 4_500, stock_quantity: 3,
@@ -23,6 +24,15 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).to include("topo-serrilhado")
     expect(response.body).to include("Caneca do gato")
     expect(response.body).to include(product_path(seller, product.slug))
+  end
+
+  it "sends the Personalize cards, Contato and Quero encomendar to WhatsApp" do
+    get seller_path(seller.slug)
+
+    expect(response.body).to include('id="personalize"', "Personalize!")
+    expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20fazer%20uma%20encomenda")
+    expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 12
+    expect(response.body).not_to include("mailto:")
   end
 
   it "keeps the newsletter form out of the page" do
