@@ -711,6 +711,14 @@ class Seller < ApplicationRecord
   # tabelas do Active Storage e o plano estourava o jit_above_cost no
   # catálogo (ver Fase 17). `personalization_options` entra porque o card
   # pergunta se a peça aceita compra rápida e isso era 1 query por card.
+  # Ateliês com página feita à mão (slug → pasta em sellers/custom). Entra no
+  # deploy, não no banco: o ateliê não edita esse layout.
+  CUSTOM_PAGES = { "a-provocativa" => "a_provocativa" }.freeze
+
+  def custom_page
+    CUSTOM_PAGES[slug]
+  end
+
   def storefront_products
     products.publicly_visible
       .order(created_at: :desc)

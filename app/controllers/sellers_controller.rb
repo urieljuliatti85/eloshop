@@ -46,6 +46,9 @@ class SellersController < StorefrontController
     end
 
     @products = @seller.storefront_products
+    # Página feita à mão, fora do tema, entre o topo e o rodapé da loja: o HTML
+    # fica no repo (ver o template) e só a listagem de peças vem do sistema.
+    render "sellers/custom/#{@seller.custom_page}" if @seller.custom_page
   end
 
   private

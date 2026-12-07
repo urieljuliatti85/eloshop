@@ -31,6 +31,30 @@ RSpec.describe "Seller theme", type: :request do
     end
   end
 
+  describe "ateliê com página própria" do
+    let(:custom_seller) { Seller.create!(name: "A Provocativa", owner_full_name: "Dona da Provocativa", cpf: generate_valid_cpf, status: :approved, approved_at: Time.current) }
+    let(:custom_user) { User.create!(email_address: "provocativa@eloshop.test", password: "password123", role: :seller, seller: custom_seller) }
+
+    before { sign_in_as(custom_user) }
+
+    it "closes the editor and the update" do
+      get edit_seller_theme_path
+      expect(response).to redirect_to(seller_atelier_path)
+
+      patch seller_theme_path, params: { seller: { theme_palette: "oliva" } }
+      expect(response).to redirect_to(seller_atelier_path)
+      expect(custom_seller.reload.theme_palette).not_to eq("oliva")
+    end
+
+    it "hides the editor link from the panel" do
+      get seller_atelier_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(edit_seller_theme_path)
+      expect(response.body).to include("página própria")
+    end
+  end
+
   describe "abas do editor" do
     it "lists the six tabs in the order things appear on the storefront" do
       sign_in_as(user)

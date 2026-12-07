@@ -13,6 +13,10 @@ module SellerPortal
     # Aqui quem navega é o artesão e a página é inerte: nunca há cliente.
     helper_method :customer_authenticated?
 
+    # Ateliê com página feita à mão (Seller#custom_page): o layout vem do
+    # deploy, então o editor não teria efeito e fica fechado.
+    before_action :refuse_custom_page
+
     def edit
     end
 
@@ -37,6 +41,12 @@ module SellerPortal
     end
 
     private
+
+    def refuse_custom_page
+      return unless current_seller.custom_page
+
+      redirect_to seller_atelier_path, alert: "A vitrine deste ateliê tem página própria, mantida pela EloShop."
+    end
 
     def customer_authenticated?
       false

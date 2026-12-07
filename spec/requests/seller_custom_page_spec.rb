@@ -1,0 +1,73 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Página feita à mão do ateliê A Provocativa: o template vem do repo e só a
+# listagem de peças vem do sistema. Outros ateliês seguem a vitrine padrão.
+RSpec.describe "Seller custom page", type: :request do
+  let(:seller) do
+    Seller.create!(name: "A Provocativa", owner_full_name: "Dona da Provocativa", cpf: generate_valid_cpf,
+                   whatsapp_number: "5511999990000").tap(&:showcase!)
+  end
+  let!(:product) do
+    Product.create!(seller: seller, name: "Caneca do gato", sku: "PROV-001", price_cents: 4_500, stock_quantity: 3,
+                    currency: "BRL", status: :active)
+  end
+
+  it "renders the hand-made page with the seller's products" do
+    get seller_path(seller.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('class="provocativa"')
+    expect(response.body).to include("/ateliers/a-provocativa/assets/site.css")
+    # Fica entre o topo e o rodapé da loja, não no lugar deles.
+    expect(response.body).to include("topo-serrilhado")
+    expect(response.body).to include("Caneca do gato")
+    expect(response.body).to include(product_path(seller, product.slug))
+  end
+
+  it "sends the Personalize cards, Contato and Quero encomendar to WhatsApp" do
+    get seller_path(seller.slug)
+
+    expect(response.body).to include('id="personalize"', "Personalize!")
+    expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20fazer%20uma%20encomenda")
+    expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 12
+    expect(response.body).not_to include("mailto:")
+  end
+
+  it "keeps the newsletter form out of the page" do
+    get seller_path(seller.slug)
+
+    expect(response.body).not_to include("newsletter-form")
+  end
+
+  it "frames the product page with the brand header and footer" do
+    get product_path(seller, product.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('class="provocativa"')
+    expect(response.body).to include("provocativa-page")
+    expect(response.body).to include("topo-serrilhado")
+    expect(response.body).to include("Caneca do gato")
+  end
+
+  it "does not frame the product page of other sellers" do
+    other = Seller.create!(name: "Ateliê Comum", owner_full_name: "Outra Pessoa", cpf: generate_valid_cpf).tap(&:showcase!)
+    other_product = Product.create!(seller: other, name: "Vaso comum", sku: "COM-001", price_cents: 3_000, stock_quantity: 2,
+                                    currency: "BRL", status: :active)
+
+    get product_path(other, other_product.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include('class="provocativa"')
+  end
+
+  it "does not change the standard page of other sellers" do
+    other = Seller.create!(name: "Ateliê Comum", owner_full_name: "Outra Pessoa", cpf: generate_valid_cpf).tap(&:showcase!)
+
+    get seller_path(other.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include('class="provocativa"')
+  end
+end
