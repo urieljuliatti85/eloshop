@@ -1,0 +1,40 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Página feita à mão do ateliê A Provocativa: o template vem do repo e só a
+# listagem de peças vem do sistema. Outros ateliês seguem a vitrine padrão.
+RSpec.describe "Seller custom page", type: :request do
+  let(:seller) do
+    Seller.create!(name: "A Provocativa", owner_full_name: "Dona da Provocativa", cpf: generate_valid_cpf).tap(&:showcase!)
+  end
+  let!(:product) do
+    Product.create!(seller: seller, name: "Caneca do gato", sku: "PROV-001", price_cents: 4_500, stock_quantity: 3,
+                    currency: "BRL", status: :active)
+  end
+
+  it "renders the hand-made page with the seller's products" do
+    get seller_path(seller.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include("Os Felinos Que Dão o Tom")
+    expect(response.body).to include("/ateliers/a-provocativa/assets/site.css")
+    expect(response.body).to include("Caneca do gato")
+    expect(response.body).to include(product_path(seller, product.slug))
+  end
+
+  it "keeps the newsletter form out of the page" do
+    get seller_path(seller.slug)
+
+    expect(response.body).not_to include("newsletter-form")
+  end
+
+  it "does not change the standard page of other sellers" do
+    other = Seller.create!(name: "Ateliê Comum", owner_full_name: "Outra Pessoa", cpf: generate_valid_cpf).tap(&:showcase!)
+
+    get seller_path(other.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include("Os Felinos Que Dão o Tom")
+  end
+end

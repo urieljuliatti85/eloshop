@@ -1,6 +1,10 @@
 class SellersController < StorefrontController
   allow_unauthenticated_customer_access
 
+  # Ateliê com página própria (slug → template). Entra no deploy, não no banco:
+  # o ateliê não edita esse layout.
+  CUSTOM_TEMPLATES = { "a-provocativa" => "sellers/custom/a_provocativa" }.freeze
+
   # A vitrine pública só existe para ateliê aprovado ou liberado na vitrine
   # do pré-cadastro: `Seller.publicly_listed` é a mesma condição que
   # `Product.publicly_visible` exige, então um ateliê pendente fora da vitrine
@@ -46,6 +50,11 @@ class SellersController < StorefrontController
     end
 
     @products = @seller.storefront_products
+    # Página feita à mão, fora do tema: o HTML fica no repo (ver o template) e
+    # só a listagem de peças vem do sistema.
+    if (template = CUSTOM_TEMPLATES[@seller.slug])
+      render template, layout: false
+    end
   end
 
   private
