@@ -1,4 +1,14 @@
 module SellerThemesHelper
+  # Página feita à mão (Seller#custom_page): envolve o conteúdo no topo e no
+  # rodapé da marca. `framed` põe uma página do sistema (a peça) no fundo
+  # da marca; a página do ateliê desenha as próprias seções. Sem página
+  # própria, devolve o conteúdo como está.
+  def custom_atelier_shell(seller, framed: false, &block)
+    content = capture(&block)
+    return content unless (page = seller.custom_page)
+
+    render "sellers/custom/#{page}/shell", seller: seller, content: content, framed: framed
+  end
   # Variáveis CSS do tema do ateliê, para o `style` do contêiner da vitrine.
   def seller_theme_style(seller)
     SellerTheme.css_variables(palette: seller.theme_palette, font: seller.theme_font, accent_color: seller.theme_accent_color,

@@ -17,8 +17,10 @@ RSpec.describe "Seller custom page", type: :request do
     get seller_path(seller.slug)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Os Felinos Que Dão o Tom")
+    expect(response.body).to include('class="provocativa"')
     expect(response.body).to include("/ateliers/a-provocativa/assets/site.css")
+    # Fica entre o topo e o rodapé da loja, não no lugar deles.
+    expect(response.body).to include("topo-serrilhado")
     expect(response.body).to include("Caneca do gato")
     expect(response.body).to include(product_path(seller, product.slug))
   end
@@ -29,12 +31,33 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).not_to include("newsletter-form")
   end
 
+  it "frames the product page with the brand header and footer" do
+    get product_path(seller, product.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).to include('class="provocativa"')
+    expect(response.body).to include("provocativa-page")
+    expect(response.body).to include("topo-serrilhado")
+    expect(response.body).to include("Caneca do gato")
+  end
+
+  it "does not frame the product page of other sellers" do
+    other = Seller.create!(name: "Ateliê Comum", owner_full_name: "Outra Pessoa", cpf: generate_valid_cpf).tap(&:showcase!)
+    other_product = Product.create!(seller: other, name: "Vaso comum", sku: "COM-001", price_cents: 3_000, stock_quantity: 2,
+                                    currency: "BRL", status: :active)
+
+    get product_path(other, other_product.slug)
+
+    expect(response).to have_http_status(:ok)
+    expect(response.body).not_to include('class="provocativa"')
+  end
+
   it "does not change the standard page of other sellers" do
     other = Seller.create!(name: "Ateliê Comum", owner_full_name: "Outra Pessoa", cpf: generate_valid_cpf).tap(&:showcase!)
 
     get seller_path(other.slug)
 
     expect(response).to have_http_status(:ok)
-    expect(response.body).not_to include("Os Felinos Que Dão o Tom")
+    expect(response.body).not_to include('class="provocativa"')
   end
 end

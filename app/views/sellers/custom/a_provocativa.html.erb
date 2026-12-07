@@ -1,22 +1,9 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080808">
-  <meta name="description" content="Produtos artesanais personalizados com atitude. Aqui, são eles, os enigmáticos e fantásticos felinos que dão o tom! — A Provocativa.">
-  <title><%= @seller.name %> — Os Felinos Que Dão o Tom</title>
-  <link rel="stylesheet" href="/ateliers/a-provocativa/assets/fonts/fonts.css">
-  <link rel="stylesheet" href="/ateliers/a-provocativa/assets/site.css">
-</head>
-<body>
+<% content_for :title, "#{@seller.name} | Ateliê na EloShop" %>
+<% content_for :meta_description, "Produtos artesanais personalizados com atitude. Aqui, são eles, os enigmáticos e fantásticos felinos que dão o tom! — A Provocativa." %>
+<% content_for :canonical_url, seller_url(@seller.slug) %>
 
-<header class="site-header"><div class="container header-inner">
-  <a class="brand" href="#inicio" aria-label="A Provocativa — início"><img src="/ateliers/a-provocativa/assets/logo.webp" alt="Logo A Provocativa"></a>
-  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu ☰</button>
-  <nav class="nav" id="main-nav" aria-label="Navegação principal"><a href="#produtos">Produtos</a><a href="#sobre">Sobre</a><a href="#">Contato</a></nav>
-  <div class="header-actions" aria-label="Redes sociais"><a class="social-link" href="#redes" aria-label="Instagram">IG</a><a class="social-link" href="#redes" aria-label="YouTube">▶</a><a class="social-link" href="#" aria-label="E-mail">✉</a></div>
-</div></header>
-<main>
+<%= custom_atelier_shell(@seller) do %>
+<div class="provocativa-main">
   <section class="hero" id="inicio"><div class="container hero-grid">
     <div class="hero-copy"><span class="eyebrow">Feito à mão. Feito para marcar.</span><h1>A Provocativa <span>com atitude!</span></h1><p class="lead">Produtos artesanais e personalizados para quem não nasceu para passar despercebido. Seu estilo, suas regras. Aqui, são eles, os enigmáticos e fantásticos felinos que dão o tom!</p><div class="hero-ctas"><a class="btn btn-primary" href="#produtos">Confira os produtos <span aria-hidden="true">↗</span></a><a class="btn btn-outline" href="#sobre">Conheça a marca</a></div></div>
     <div class="hero-art"><img src="/ateliers/a-provocativa/assets/hero-gato.png" alt="Gato preto de jaqueta punk segurando uma caneca com caveira"></div>
@@ -42,8 +29,5 @@
   <section class="section about" id="sobre"><div class="container about-grid"><div class="about-copy"><span class="eyebrow">Quem somos</span><h2>Sobre a <span class="highlight">Provocativa</span></h2><p>Artesanato com personalidade, para quem não se contenta com o óbvio. Criamos produtos personalizados que carregam atitude, criatividade e identidade.</p><p><strong>Não é só um produto. É uma forma de se expressar.</strong></p><a class="btn btn-outline" href="#">Fale com a gente</a></div><div class="about-art"><img src="/ateliers/a-provocativa/assets/gato-sobre.png" alt="Mascote da marca: gato preto de óculos vermelhos" loading="lazy"></div></div></section>
   <section class="custom"><div class="container custom-inner"><div><span class="eyebrow" style="color:#a20a17">Do seu jeito</span><h2>Tem uma ideia? Vamos provocar!</h2><p>Fazemos encomendas personalizadas. Conte o que imaginou e vamos transformar sua ideia em uma peça única.</p></div><a class="btn" href="#">Quero encomendar ↗</a></div></section>
   <section class="section social-section" id="redes"><div class="container"><div class="section-heading"><span class="eyebrow">Acompanhe a atitude</span><h2>Cola com a gente <span class="highlight">nas redes</span></h2><p>Novidades, lançamentos, bastidores e muita personalidade.</p></div><div class="social-grid"><article class="social-card"><h3>Instagram</h3><p>Veja os produtos, novidades e os detalhes de cada criação.</p><div class="socials"><a href="#" aria-label="Instagram">IG</a></div></article><article class="social-card"><h3>YouTube</h3><p>Acompanhe conteúdos e conheça mais do universo da marca.</p><div class="socials"><a href="#" aria-label="YouTube">▶</a></div></article></div></div></section>
-  </main>
-<footer class="site-footer"><div class="container footer-inner"><strong>A Provocativa — Os felinos dão o tom</strong><span>© <span id="year">2026</span> A Provocativa. Todos os direitos reservados.</span><a class="back-top" href="#inicio">Voltar ao topo ↑</a></div></footer>
-<script src="/ateliers/a-provocativa/assets/site.js"></script>
-</body>
-</html>
+</div>
+<% end %>

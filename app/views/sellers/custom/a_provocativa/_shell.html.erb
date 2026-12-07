@@ -1,0 +1,18 @@
+<%# Moldura da marca, comum à página do ateliê e às peças dele: topo e rodapé
+    próprios, entre o topo e o rodapé da EloShop. O CSS vale só dentro de
+    .provocativa (site.css), para não vazar no layout da loja. %>
+<% content_for :head do %>
+  <link rel="stylesheet" href="/ateliers/a-provocativa/assets/fonts/fonts.css">
+  <link rel="stylesheet" href="/ateliers/a-provocativa/assets/site.css">
+<% end %>
+<div class="provocativa">
+<%= render "sellers/custom/a_provocativa/header", seller: seller %>
+<% if framed %>
+  <%# Páginas do sistema (peça): o conteúdo padrão, no fundo escuro da marca. %>
+  <div class="provocativa-page atelier-dark"><div class="container"><%= content %></div></div>
+<% else %>
+  <%= content %>
+<% end %>
+<%= render "sellers/custom/a_provocativa/footer", seller: seller %>
+</div>
+<script src="/ateliers/a-provocativa/assets/site.js"></script>
