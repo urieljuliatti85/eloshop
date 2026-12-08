@@ -55,7 +55,7 @@ class SellMenuTest < ApplicationSystemTestCase
 
     within("nav.storefront-tabs") { click_button "Venda na EloShop" }
     within("#sell-sheet") { click_link "Cadastre seu Ateliê" }
-    assert_current_path new_seller_registration_path
+    assert_current_path new_pre_registration_path
   ensure
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end

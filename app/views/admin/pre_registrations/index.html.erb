@@ -1,0 +1,48 @@
+<div class="space-y-6">
+  <header>
+    <p class="admin-section-label">Relacionamento</p>
+    <h1>Pré-cadastro</h1>
+    <p class="mt-2 text-sm text-slate-500"><%= pluralize(@awaiting_contact_count, "pré-cadastro aguardando contato", plural: "pré-cadastros aguardando contato") %>.</p>
+  </header>
+
+  <% if @pre_registrations.any? %>
+    <%= render "admin/shared/pagination", pagination: @pagination, position: :top %>
+    <section class="admin-card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>Empreendimento</th><th>WhatsApp</th><th>Instagram</th><th>Facebook</th><th>Recebido</th><th>Status</th><th><span class="sr-only">Ações</span></th></tr>
+          </thead>
+          <tbody>
+            <% @pre_registrations.each do |registration| %>
+              <tr>
+                <td><%= registration.name %></td>
+                <td><%= registration.business_name %></td>
+                <td><%= link_to registration.whatsapp_number, "https://wa.me/#{registration.whatsapp_url_number}", target: "_blank", rel: "noopener", class: "admin-link" %></td>
+                <td><%= registration.instagram ? link_to("@#{registration.instagram}", registration.instagram_url, target: "_blank", rel: "noopener noreferrer", class: "admin-link") : "—" %></td>
+                <td>
+                  <% if registration.facebook_url %>
+                    <%= link_to registration.facebook, registration.facebook_url, target: "_blank", rel: "noopener noreferrer", class: "admin-link" %>
+                  <% else %>
+                    <%= registration.facebook.presence || "—" %>
+                  <% end %>
+                </td>
+                <td><%= l(registration.created_at, format: "%d/%m/%Y") %></td>
+                <td><%= registration.contacted_at? ? "Contato feito em #{l(registration.contacted_at, format: "%d/%m/%Y")}" : "Aguardando contato" %></td>
+                <td class="text-right">
+                  <% unless registration.contacted_at? %>
+                    <%= button_to "Marcar como contatado", mark_contacted_admin_pre_registration_path(registration, page: params[:page]), method: :patch, class: "admin-link cursor-pointer" %>
+                  <% end %>
+                  <%= button_to "Remover", admin_pre_registration_path(registration, page: params[:page]), method: :delete, form: { data: { turbo_confirm: "Remover este pré-cadastro?" } }, class: "mt-1 text-sm font-semibold text-red-700 underline" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <%= render "admin/shared/pagination", pagination: @pagination %>
+  <% else %>
+    <p class="admin-empty-state m-5">Ainda não há pré-cadastros.</p>
+  <% end %>
+</div>

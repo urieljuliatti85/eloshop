@@ -62,7 +62,7 @@ class HowItWorksControllerTest < ActionDispatch::IntegrationTest
   test "seller tab invites to sign up and to log in" do
     get how_it_works_path(aba: "vende")
 
-    assert_select "[data-tab-name='vende'] a[href='#{new_seller_registration_path}']", 2
+    assert_select "[data-tab-name='vende'] a[href='#{new_pre_registration_path}']", text: "Fazer pré-cadastro do meu ateliê", count: 2
     assert_select "[data-tab-name='vende'] a[href='#{seller_login_path}']"
   end
 
@@ -137,19 +137,17 @@ class HowItWorksControllerTest < ActionDispatch::IntegrationTest
     # Mesmo molde do ateliê: vantagens e passos viram carrossel no celular.
     carousels = css_select("[data-tab-name='armarinho'] [data-controller='carousel']")
     assert_equal [ 4, 5 ], carousels.map { |carousel| carousel.css("[data-carousel-target='slide']").size }
-    assert_select "[data-tab-name='armarinho'] a[href='#{new_distributor_registration_path}']"
+    assert_select "[data-tab-name='armarinho'] a[href='#{new_pre_registration_path}']", text: "Fazer pré-cadastro do meu armarinho"
     assert_select "[data-tab-name='armarinho'] a[href='#{distributor_login_path}']"
     assert_select "[data-tab-name='armarinho'] a[href='#{new_seller_registration_path}']", 0
   end
 
-  # Com o cadastro desligado (produção, até o advogado revisar os termos), a
-  # página não leva a um 404: diz que abre em breve e mantém o login.
-  test "distributor group says signup opens soon while the signup is switched off" do
+  test "distributor group points to the pre-registration whatever the signup switch says" do
     Rails.configuration.x.distributors.signup_enabled = false
     get how_it_works_path(aba: "vende", grupo: "armarinho")
 
     assert_select "[data-tab-name='armarinho'] a[href='#{new_distributor_registration_path}']", 0
-    assert_includes response.body, "O cadastro de armarinhos abre em breve."
+    assert_select "[data-tab-name='armarinho'] a[href='#{new_pre_registration_path}']", text: "Fazer pré-cadastro do meu armarinho"
     assert_select "[data-tab-name='armarinho'] a[href='#{distributor_login_path}']"
   ensure
     Rails.configuration.x.distributors.signup_enabled = true

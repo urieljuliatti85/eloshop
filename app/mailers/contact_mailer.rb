@@ -23,17 +23,8 @@ class ContactMailer < ApplicationMailer
     mail(to: email, subject: "Recebemos sua mensagem — EloShop")
   end
 
-  def distributor_interest(email:, whatsapp:)
-    @email = email
-    @whatsapp = whatsapp
-    mail(
-      to: DESTINATION_EMAIL,
-      reply_to: email,
-      subject: "Interesse no pré-cadastro de armarinhos — EloShop"
-    )
-  end
-
-  def distributor_interest_confirmation(email:)
-    mail(to: email, subject: "Recebemos seu interesse — EloShop")
+  def pre_registration(pre_registration_id)
+    @pre_registration = PreRegistration.find(pre_registration_id)
+    mail(to: DESTINATION_EMAIL, subject: "Novo pré-cadastro — EloShop")
   end
 end

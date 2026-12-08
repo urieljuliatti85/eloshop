@@ -348,19 +348,16 @@ RSpec.describe "Distributor portal", type: :request do
 
     # ADR 007 (2026-11-07): a loja do distribuidor fica em /distribuidores/:slug.
     it "tells the distributor which store address the name reserves" do
-      get new_distributor_registration_path
-      expect(response.body).to include("https://eloshop.shop/armarinhos/aviamentos-do-sul", "o endereço não muda")
-
       post distributor_registration_path, params: valid_params
       follow_redirect!
       expect(response.body).to include("/armarinhos/aviamentos-do-sul")
     end
 
-    it "links the distributor terms from the form" do
+    it "sends the old signup page to the pre-registration" do
       get new_distributor_registration_path
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include(distributor_terms_path, SellerTerms.version("distributor"), 'name="robots" content="noindex"')
+      expect(response).to have_http_status(:moved_permanently)
+      expect(response).to redirect_to("/pre-cadastro")
     end
 
     it "shows the distributor terms to a visitor at /atacado/termos-comerciais" do
@@ -378,10 +375,7 @@ RSpec.describe "Distributor portal", type: :request do
         Rails.configuration.x.distributors.signup_enabled = true
       end
 
-      it "answers 404 to the form and to the submission, and creates nothing" do
-        get new_distributor_registration_path
-        expect(response).to have_http_status(:not_found)
-
+      it "answers 404 to the submission, and creates nothing" do
         expect { post distributor_registration_path, params: valid_params }.not_to change(Seller, :count)
         expect(response).to have_http_status(:not_found)
       end

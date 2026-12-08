@@ -19,7 +19,7 @@ class HomeCarouselTest < ApplicationSystemTestCase
     # Dentro do carrossel: o mesmo rótulo existe no topo, no menu da direita.
     within("[aria-roledescription='carrossel']") { click_link "Seja um artesão" }
 
-    assert_current_path new_seller_registration_path
+    assert_current_path new_pre_registration_path
   end
 
   # O quarto banner é o do armarinho (ADR 007).
@@ -31,7 +31,7 @@ class HomeCarouselTest < ApplicationSystemTestCase
     assert_selector "[aria-label='Ir para o banner 4'][aria-selected='true']"
     within("[aria-roledescription='carrossel'] [aria-label='4 de 4']") { click_link "Cadastre seu armarinho" }
 
-    assert_current_path new_distributor_registration_path
+    assert_current_path new_pre_registration_path
   end
 
   test "the carousel opens with the EloShop Instagram banner" do

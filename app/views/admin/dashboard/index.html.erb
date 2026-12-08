@@ -12,10 +12,10 @@
 
   <section class="flex flex-col justify-between gap-3 rounded-2xl border border-orange-200 bg-orange-50 p-5 sm:flex-row sm:items-center">
     <div>
-      <p class="font-semibold text-orange-950">Pré-cadastro de armarinhos</p>
-      <p class="mt-1 text-sm text-orange-900"><%= pluralize(@distributor_interests_count, "contato aguardando aviso", plural: "contatos aguardando aviso") %>.</p>
+      <p class="font-semibold text-orange-950">Pré-cadastro</p>
+      <p class="mt-1 text-sm text-orange-900"><%= pluralize(@pre_registrations_count, "pré-cadastro aguardando contato", plural: "pré-cadastros aguardando contato") %>.</p>
     </div>
-    <%= link_to "Ver contatos", admin_distributor_interests_path, class: "admin-button admin-button--secondary" %>
+    <%= link_to "Ver pré-cadastros", admin_pre_registrations_path, class: "admin-button admin-button--secondary" %>
   </section>
 
   <%# Pré-cadastro: uma ação só de ida (ver Admin::SalesOpeningsController). %>

@@ -10,12 +10,10 @@
     frete fixo do distribuidor, um volume de até 30 kg por pedido); o texto
     não cita o provedor, como o do ateliê só cita quando a cotação está ligada.
 
-    O botão de cadastro segue a chave da rota
-    (`DistributorRegistrationsController.signup_enabled?`): desligada, a
-    página diz que o cadastro abre em breve em vez de levar a um 404. %>
+    Os botões de cadastro levam ao pré-cadastro (/pre-cadastro), que substituiu
+    o formulário de cadastro enquanto as vendas e o cadastro estão fechados. %>
 <% launch_fee = fee_rate_label(SellerOrder::LAUNCH_PLATFORM_FEE_RATE_BPS)
    standard_fee = fee_rate_label(SellerOrder::PLATFORM_FEE_RATE_BPS)
-   signup_open = DistributorRegistrationsController.signup_enabled?
    tag_classes = {
      required: "bg-brand-100 text-brand-700",
      free: "bg-emerald-100 text-emerald-800",
@@ -94,14 +92,8 @@
   </div>
 
   <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-    <% if signup_open %>
-      <%= link_to "Cadastrar meu armarinho", new_distributor_registration_path,
-            class: "inline-flex min-h-12 items-center rounded-full bg-brand-600 px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700" %>
-    <% else %>
-      <p class="text-sm font-semibold text-ink">O cadastro de armarinhos abre em breve.</p>
-      <%= link_to "Quero ser avisado", new_distributor_interest_path,
-            class: "inline-flex min-h-12 items-center rounded-full bg-brand-600 px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700" %>
-    <% end %>
+    <%= link_to "Fazer pré-cadastro do meu armarinho", new_pre_registration_path,
+          class: "inline-flex min-h-12 items-center rounded-full bg-brand-600 px-7 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700" %>
     <%= link_to "Já tenho conta: entrar no painel do armarinho", distributor_login_path,
           class: "inline-flex min-h-11 items-center text-sm font-semibold text-ink underline decoration-sand-200 underline-offset-4 hover:text-brand-600" %>
   </div>
@@ -194,13 +186,8 @@
 <section class="mt-14 flex flex-col items-start gap-5 rounded-[2rem] bg-brand-600 px-6 py-9 text-white sm:flex-row sm:items-center sm:justify-between sm:px-10" aria-labelledby="distribuidor-cta-title">
   <div>
     <h2 id="distribuidor-cta-title" class="font-craft text-3xl leading-tight font-semibold">Pronto para vender insumos?</h2>
-    <p class="mt-2 text-white/85"><%= signup_open ? "O cadastro é grátis e o painel mostra cada etapa." : "O cadastro de armarinhos abre em breve." %></p>
+    <p class="mt-2 text-white/85">Faça o pré-cadastro e nossa equipe entra em contato pelo WhatsApp.</p>
   </div>
-  <% if signup_open %>
-    <%= link_to "Cadastrar meu armarinho", new_distributor_registration_path,
-          class: "inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-7 text-sm font-semibold text-brand-600 shadow-sm transition hover:bg-brand-50" %>
-  <% else %>
-    <%= link_to "Entrar no painel do armarinho", distributor_login_path,
-          class: "inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-7 text-sm font-semibold text-brand-600 shadow-sm transition hover:bg-brand-50" %>
-  <% end %>
+  <%= link_to "Fazer pré-cadastro do meu armarinho", new_pre_registration_path,
+        class: "inline-flex min-h-12 shrink-0 items-center rounded-full bg-white px-7 text-sm font-semibold text-brand-600 shadow-sm transition hover:bg-brand-50" %>
 </section>

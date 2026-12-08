@@ -35,8 +35,8 @@ Rails.application.routes.draw do
 
     resources :customers, only: %i[index show]
 
-    resources :distributor_interests, path: "interesses-de-armarinhos", only: %i[index destroy] do
-      member { patch :mark_notified }
+    resources :pre_registrations, path: "pre-cadastros", only: %i[index destroy] do
+      member { patch :mark_contacted }
     end
 
     # Gestão de quem administra a plataforma. Sem edição: trocar senha alheia
@@ -124,7 +124,7 @@ Rails.application.routes.draw do
   end
   get "produtos/:slug", to: "products#legacy_show", as: :legacy_product
 
-  get "seja-um-artesao", to: "seller_registrations#new", as: :new_seller_registration
+  get "seja-um-artesao", to: redirect("/pre-cadastro", status: 301), as: :new_seller_registration
   get "seja-um-artesao/nome", to: "seller_registrations#name_availability", as: :seller_registration_name_availability
   post "seja-um-artesao", to: "seller_registrations#create", as: :seller_registration
 
@@ -146,7 +146,7 @@ Rails.application.routes.draw do
   get "distribuidores", to: redirect("/armarinhos")
   get "distribuidores/:slug", to: redirect("/armarinhos/%{slug}")
   get "distribuidores/:seller_slug/insumos/:slug", to: redirect("/armarinhos/%{seller_slug}/insumos/%{slug}")
-  get "atacado/cadastro", to: "distributor_registrations#new", as: :new_distributor_registration
+  get "atacado/cadastro", to: redirect("/pre-cadastro", status: 301), as: :new_distributor_registration
   post "atacado/cadastro", to: "distributor_registrations#create", as: :distributor_registration
   get "atacado/termos-comerciais", to: "seller_portal/terms#show", as: :distributor_terms, defaults: { kind: "distributor" }
   post "atacado/termos-comerciais", to: "seller_portal/terms#accept"
@@ -299,8 +299,10 @@ Rails.application.routes.draw do
   resources :cart_items, only: %i[create update destroy]
 
   resource :contact, only: %i[new create]
-  get "pre-cadastro/armarinhos", to: "distributor_interests#new", as: :new_distributor_interest
-  post "pre-cadastro/armarinhos", to: "distributor_interests#create", as: :distributor_interest
+  get "pre-cadastro", to: "pre_registrations#new", as: :new_pre_registration
+  post "pre-cadastro", to: "pre_registrations#create", as: :pre_registrations
+  # Endereço antigo do pré-cadastro de armarinhos.
+  get "pre-cadastro/armarinhos", to: redirect("/pre-cadastro", status: 301)
 
   # Atribuição das fotos de catálogo. CC BY e CC BY-SA exigem crédito
   # visível para quem publica a imagem — ver db/seeds/images/credits.yml.
