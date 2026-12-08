@@ -70,6 +70,15 @@ if Rails.env.local?
   end
 end
 
+# Ateliê com página própria (sellers/custom/a_provocativa). Só dados fictícios:
+# o contato real do ateliê fica no banco de produção, nunca no repositório.
+provocativa = Seller.find_or_initialize_by(slug: "a-provocativa")
+provocativa.assign_attributes(name: "A Provocativa", owner_full_name: "Pessoa Ficticia",
+                              whatsapp_number: "5511999990000")
+provocativa.cpf = "11144477735" if provocativa.cpf.blank?
+provocativa.save!
+provocativa.showcase! if provocativa.showcased_at.blank?
+
 def find_or_create_named!(klass, name)
   klass.find_or_create_by!(name: name)
 end

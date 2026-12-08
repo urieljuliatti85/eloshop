@@ -26,6 +26,15 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).to include(product_path(seller, product.slug))
   end
 
+  it "links the Instagram buttons to the seller's Instagram profile" do
+    seller.update!(instagram_handle: "aprovocativa")
+
+    get seller_path(seller.slug)
+
+    expect(response.body.scan('href="https://instagram.com/aprovocativa"').size).to eq(2)
+    expect(response.body).not_to include('href="#" aria-label="Instagram"')
+  end
+
   it "sends the Personalize cards, Contato and Quero encomendar to WhatsApp" do
     get seller_path(seller.slug)
 
