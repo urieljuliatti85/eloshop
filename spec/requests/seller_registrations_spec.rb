@@ -18,53 +18,11 @@ RSpec.describe "Seller registrations", type: :request do
     end
   end
 
-  it "invites artisans to pre-register while sales are closed" do
-    PlatformSetting.instance.update!(sales_opened_at: nil)
-
+  it "sends the old signup page to the pre-registration" do
     get new_seller_registration_path
 
-    expect(response.body).to include("Pré-cadastro aberto", "Monte sua loja agora e comece a vender na abertura.", "As vendas da EloShop abrem em breve.", "Começar meu cadastro")
-  end
-
-  it "drops the pre-registration invitation once sales are open" do
-    get new_seller_registration_path
-
-    expect(response.body).not_to include("Pré-cadastro aberto")
-  end
-
-  it "describes the signup page with its own meta description" do
-    get new_seller_registration_path
-
-    expect(response.body).to include('<meta name="description" content="Cadastre seu ateliê na EloShop')
-  end
-
-  it "tells the seller what to have ready before signing up" do
-    get new_seller_registration_path
-
-    expect(response).to have_http_status(:ok)
-    expect(response.body).to include("Antes de começar")
-    expect(response.body).to include("conta de vendedor do Mercado Pago")
-    expect(response.body).to include(how_it_works_path(aba: "vende"))
-  end
-
-  it "tells the seller about the launch commission before signing up" do
-    get new_seller_registration_path
-
-    expect(response.body).to include("8% nos 3 primeiros meses de vendas")
-    expect(response.body).to include("Não há mensalidade, no momento.")
-  end
-
-  it "has a title aimed at artisans who want to sell" do
-    get new_seller_registration_path
-
-    expect(response.body).to include("<title>Venda seu artesanato online: cadastre seu ateliê | EloShop</title>")
-  end
-
-  it "warns that the atelier URL does not change when the name does" do
-    get new_seller_registration_path
-
-    expect(response.body).to include("https://eloshop.shop/artesaos/atelie-da-ana")
-    expect(response.body).to include("a URL não será alterada")
+    expect(response).to have_http_status(:moved_permanently)
+    expect(response).to redirect_to("/pre-cadastro")
   end
 
   it "creates a pending seller account and signs it in" do

@@ -1353,7 +1353,7 @@ Fase 20 (Etapa B — gateway Mercado Pago), Fase 23 (split de comissão).
 
 ### Âncora da prévia e pré-cadastro em Como funciona (2026-11-08, PR #357)
 
-O botão "Ver prévia" do banner de `/armarinhos` rola até a seção "Armarinhos parceiros" (`#armarinhos-parceiros`). Em `/como-funciona?aba=vende&grupo=armarinho`, com o cadastro fechado, o bloco ganha "Quero ser avisado", apontando para `/pre-cadastro/armarinhos`. A validação no navegador e o teste de `how_it_works_controller_test.rb` ainda não foram confirmados.
+O botão "Ver prévia" do banner de `/armarinhos` rola até a seção "Armarinhos parceiros" (`#armarinhos-parceiros`). Em `/como-funciona?aba=vende&grupo=armarinho`, com o cadastro fechado, o bloco ganha "Quero ser avisado", apontando para `/pre-cadastro`. A validação no navegador e o teste de `how_it_works_controller_test.rb` ainda não foram confirmados.
 
 ---
 

@@ -80,6 +80,7 @@ module AdminHelper
       { key: :sellers, label: "Artesãos e Armarinhos", short_label: "Vendedores", path: admin_sellers_path, icon: :customers, controllers: %w[sellers] },
       { key: :orders, label: "Pedidos", path: admin_orders_path, icon: :orders, controllers: %w[orders] },
       { key: :return_requests, label: "Solicitações", path: admin_return_requests_path, icon: :orders, controllers: %w[return_requests] },
+      { key: :pre_registrations, label: "Pré-cadastro", path: admin_pre_registrations_path, icon: :customers, controllers: %w[pre_registrations] },
       { key: :customers, label: "Clientes", path: admin_customers_path, icon: :customers, controllers: %w[customers] },
       { key: :admins, label: "Administradores", path: admin_admins_path, icon: :customers, controllers: %w[admins] },
       { key: :categories, label: "Categorias", path: admin_categories_path, icon: :categories, controllers: %w[categories] },
