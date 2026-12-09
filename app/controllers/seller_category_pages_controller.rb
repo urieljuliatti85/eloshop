@@ -8,8 +8,9 @@ class SellerCategoryPagesController < StorefrontController
 
   def show
     @seller = Seller.atelier.publicly_listed.find_by!(slug: params[:seller_slug])
-    raise ActiveRecord::RecordNotFound unless @seller.custom_category_pages.include?(params[:categoria])
+    # O caminho do template sai do elemento da lista, nunca do parâmetro.
+    page = @seller.custom_category_pages.find { |slug| slug == params[:categoria] } or raise ActiveRecord::RecordNotFound
 
-    render "sellers/custom/#{@seller.custom_page}/categorias/#{params[:categoria].tr('-', '_')}"
+    render "sellers/custom/#{@seller.custom_page}/categorias/#{page.tr('-', '_')}"
   end
 end
