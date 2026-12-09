@@ -44,7 +44,8 @@ RSpec.describe "Seller custom page", type: :request do
     expect(items.size).to eq(10)
     expect(items.first).to include("name" => "Canecas personalizadas", "position" => 1)
     expect(items.first["description"]).to be_present
-    expect(response.body).to include('aria-label="Personalizar canecas personalizadas pelo WhatsApp"')
+    expect(response.body).to include('aria-label="Saiba mais sobre canecas personalizadas"')
+    expect(response.body).to include('aria-label="Personalizar adesivos personalizados pelo WhatsApp"')
   end
 
   it "sends the Personalize cards, Contato and Quero encomendar to WhatsApp" do
@@ -53,7 +54,6 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).to include('id="personalize"', "Personalize!")
     expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20fazer%20uma%20encomenda")
     expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 2
-    expect(response.body).to include('href="https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20uma%20caneca%20personalizada%21"')
     expect(response.body).to include('href="https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20um%20adesivo%20personalizado%21"')
     expect(response.body).not_to include("mailto:")
   end
@@ -129,5 +129,52 @@ RSpec.describe "Seller custom page", type: :request do
 
     expect(response).to have_http_status(:ok)
     expect(response.body).not_to include('class="provocativa"')
+  end
+
+  describe "category page" do
+    let(:path) { seller_category_page_path(seller.slug, "canecas-personalizadas") }
+
+    it "renders the static Canecas personalizadas page with its own SEO and the WhatsApp CTA" do
+      get path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("<h1>Canecas <span>personalizadas</span></h1>")
+      expect(response.body).to include("<title>Canecas personalizadas | A Provocativa | EloShop</title>")
+      expect(response.body).to include(%(<link rel="canonical" href="http://www.example.com#{path}">))
+      expect(response.body).to include("BreadcrumbList")
+      expect(response.body).to include("https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20uma%20caneca%20personalizada%21")
+    end
+
+    it "is linked from the Personalize card and from the ItemList" do
+      get seller_path(seller.slug)
+
+      expect(response.body).to include(%(href="#{path}"))
+      expect(response.body).to include("http://www.example.com#{path}")
+    end
+
+    it "is listed in the sitemap" do
+      get "/sitemap.xml"
+
+      expect(response.body).to include("http://www.example.com#{path}")
+    end
+
+    it "returns 404 for a category outside the seller's list" do
+      get seller_category_page_path(seller.slug, "tapetes-personalizados")
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 404 for a seller without a custom page" do
+      other = Seller.create!(name: "Ateliê Lua", owner_full_name: "Dona da Lua", cpf: generate_valid_cpf).tap(&:showcase!)
+
+      get seller_category_page_path(other.slug, "canecas-personalizadas")
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "returns 404 when the seller is hidden from the storefront" do
+      seller.update_columns(status: Seller.statuses.fetch("suspended"))
+
+      get path
+      expect(response).to have_http_status(:not_found)
+    end
   end
 end

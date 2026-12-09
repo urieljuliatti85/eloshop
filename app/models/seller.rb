@@ -719,6 +719,16 @@ class Seller < ApplicationRecord
     CUSTOM_PAGES[slug]
   end
 
+  # Páginas por categoria do ateliê com página própria: um ERB em
+  # sellers/custom/<pasta>/categorias/ por slug (hífen vira sublinhado no
+  # arquivo). A lista é a única fonte da rota, do sitemap e do ItemList da
+  # página do ateliê; slug fora dela é 404.
+  CUSTOM_CATEGORY_PAGES = { "a_provocativa" => %w[canecas-personalizadas] }.freeze
+
+  def custom_category_pages
+    CUSTOM_CATEGORY_PAGES.fetch(custom_page, [])
+  end
+
   # Ateliê com página própria vende por orçamento (WhatsApp): o preço não
   # aparece e a peça não entra no carrinho.
   # shortcut: vale para todo ateliê de CUSTOM_PAGES, upgrade para coluna se outro ateliê precisar dissociar.

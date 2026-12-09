@@ -1,0 +1,37 @@
+<%# Página da categoria "Canecas personalizadas". Edite o texto à vontade: é HTML
+    estático, só o topo/rodapé e o link do WhatsApp vêm do sistema. %>
+<% page_url = seller_category_page_url(@seller.slug, "canecas-personalizadas") %>
+<% content_for :title, "Canecas personalizadas | #{@seller.name} | EloShop" %>
+<% content_for :meta_description, "Caneca personalizada com a sua ideia, feita à mão e sob encomenda pela #{@seller.name}. Conte o que imaginou pelo WhatsApp e combine tudo direto com o ateliê." %>
+<% content_for :canonical_url, page_url %>
+<% content_for :structured_data do %>
+  <%= tag.script breadcrumb_structured_data([ [ @seller.name, seller_url(@seller.slug) ], [ "Canecas personalizadas", page_url ] ]), type: "application/ld+json" %>
+<% end %>
+
+<%= custom_atelier_shell(@seller) do %>
+<div class="provocativa-main">
+  <section class="hero"><div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">Sob encomenda</span>
+      <h1>Canecas <span>personalizadas</span></h1>
+      <p class="lead">Seu café, sua atitude. Caneca com a sua ideia, feita à mão, sem processo industrializado ou em série.</p>
+      <p class="lead">A matéria-prima é escolhida por você. Combinamos tudo: a ideia, a matéria-prima e o preço.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="<%= seller_whatsapp_url(@seller, "[A Provocativa] Quero uma caneca personalizada!") %>" target="_blank" rel="noopener">Quero minha caneca <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="<%= seller_path(@seller.slug, anchor: "personalize") %>">Ver outros produtos</a>
+      </div>
+    </div>
+    <div class="hero-art"><img src="/ateliers/a-provocativa/assets/hero-gato.webp" alt="Gato preto de jaqueta punk segurando uma caneca com caveira" width="1100" height="1100" fetchpriority="high"></div>
+  </div></section>
+  <section class="section about"><div class="container"><div class="about-copy">
+    <span class="eyebrow">Como pedir</span>
+    <h2>Da ideia à <span class="highlight">caneca</span></h2>
+    <ol>
+      <li>Chame o ateliê pelo WhatsApp e conte o que imaginou.</li>
+      <li>Combine a ideia, a matéria-prima e o preço direto com a artesã.</li>
+      <li>Receba uma caneca única, feita à mão para você.</li>
+    </ol>
+    <a class="btn btn-outline" href="<%= seller_whatsapp_url(@seller, "[A Provocativa] Quero uma caneca personalizada!") %>" target="_blank" rel="noopener">Falar no WhatsApp ↗</a>
+  </div></div></section>
+</div>
+<% end %>

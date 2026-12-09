@@ -28,7 +28,7 @@
     </div></div></section>
   <%# Categorias que o ateliê personaliza sob pedido: cada card abre o WhatsApp com a própria mensagem. %>
   <% personalize_items = [
-    { image: "canecas", name: "Canecas personalizadas", alt: "Caneca personalizada com ilustração de gato", description: "Caneca com a sua arte, frase ou ilustração de felino, feita sob encomenda pelo ateliê.", message: "[A Provocativa] Quero uma caneca personalizada!" },
+    { image: "canecas", name: "Canecas personalizadas", alt: "Caneca personalizada com ilustração de gato", description: "Caneca com a sua arte, frase ou ilustração de felino, feita sob encomenda pelo ateliê.", page: "canecas-personalizadas", message: "[A Provocativa] Quero uma caneca personalizada!" },
     { image: "camisetas", name: "Camisetas personalizadas", alt: "Camiseta preta personalizada com gato", description: "Camiseta com estampa exclusiva, criada com você e produzida sem processo em série.", message: "[A Provocativa] Quero uma camiseta personalizada!" },
     { image: "adesivos", name: "Adesivos personalizados", alt: "Adesivo ilustrado de gato preto", description: "Adesivos com ilustração própria para notebook, garrafa, capacete e qualquer superfície.", message: "[A Provocativa] Quero um adesivo personalizado!" },
     { image: "buttons", name: "Buttons personalizados", alt: "Buttons personalizados com ilustração de gato", description: "Buttons pequenos no tamanho e enormes na atitude, com a arte que você escolher.", message: "[A Provocativa] Quero um button personalizado!" },
@@ -45,14 +45,14 @@
       "@type" => "ItemList",
       "name" => "Produtos personalizados sob encomenda da #{@seller.name}",
       "itemListElement" => personalize_items.each_with_index.map { |item, i|
-        { "@type" => "ListItem", "position" => i + 1, "name" => item[:name], "description" => item[:description], "url" => "#{seller_url(@seller.slug)}#personalize" }
+        { "@type" => "ListItem", "position" => i + 1, "name" => item[:name], "description" => item[:description], "url" => item[:page] ? seller_category_page_url(@seller.slug, item[:page]) : "#{seller_url(@seller.slug)}#personalize" }
       }
     }.to_json.html_safe, type: "application/ld+json") %>
   <% end %>
   <section class="section products" id="personalize"><div class="container"><div class="section-heading"><span class="eyebrow">Sob encomenda</span><h2>Produtos personalizados: <span class="highlight">provoque com suas ideias</span></h2><p>Canecas, camisetas, adesivos, patches e mais, feitos à mão com a sua arte. Escolha o produto e conte a sua ideia pelo WhatsApp.</p></div>
     <div class="product-grid">
       <% personalize_items.each do |item| %>
-        <article class="product-card"><a href="<%= seller_whatsapp_url(@seller, item[:message]) %>" target="_blank" rel="noopener" aria-label="Personalizar <%= item[:name].downcase %> pelo WhatsApp"><img src="/ateliers/a-provocativa/assets/<%= item[:image] %>.webp" alt="<%= item[:alt] %>" width="400" height="400" loading="lazy"><div class="product-info"><h3><%= item[:name] %></h3><p><%= item[:description] %></p><span class="product-link">Personalize</span></div></a></article>
+        <article class="product-card"><% if item[:page] %><a href="<%= seller_category_page_path(@seller.slug, item[:page]) %>" aria-label="Saiba mais sobre <%= item[:name].downcase %>"><% else %><a href="<%= seller_whatsapp_url(@seller, item[:message]) %>" target="_blank" rel="noopener" aria-label="Personalizar <%= item[:name].downcase %> pelo WhatsApp"><% end %><img src="/ateliers/a-provocativa/assets/<%= item[:image] %>.webp" alt="<%= item[:alt] %>" width="400" height="400" loading="lazy"><div class="product-info"><h3><%= item[:name] %></h3><p><%= item[:description] %></p><span class="product-link">Personalize</span></div></a></article>
       <% end %>
     </div></div></section>
   <section class="section about" id="sobre"><div class="container about-grid"><div class="about-copy"><span class="eyebrow">Quem somos</span><h2>Sobre a <span class="highlight">Provocativa</span></h2><p>Artesanato com personalidade, para quem não se contenta com o óbvio. Criamos produtos personalizados que carregam atitude, criatividade e identidade.</p><p class="about-highlight">Não usamos práticas industrializadas e feitas em série. O produto, a matéria-prima, é escolhida por você. Combinamos tudo: a ideia, a matéria-prima e o preço.</p><p><strong>A Provocativa não é só um produto. É uma forma de se expressar.</strong></p><a class="btn btn-outline" href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener">Fale com a gente</a></div><div class="about-art"><img src="/ateliers/a-provocativa/assets/gato-sobre.webp" alt="Mascote da marca: gato preto de óculos vermelhos" width="860" height="860" loading="lazy"></div></div></section>
