@@ -121,6 +121,8 @@ Rails.application.routes.draw do
     resources :products, only: :show, param: :slug, path: "produtos" do
       resources :reviews, only: :create
     end
+    # Páginas por categoria do ateliê com página própria (Seller::CUSTOM_CATEGORY_PAGES).
+    get ":categoria", to: "seller_category_pages#show", as: :seller_category_page, constraints: { categoria: /[a-z0-9-]+/ }
   end
   get "produtos/:slug", to: "products#legacy_show", as: :legacy_product
 

@@ -76,6 +76,16 @@ xml.urlset "xmlns" => "http://www.sitemaps.org/schemas/sitemap/0.9" do
     end
   end
 
+  @sellers.each do |seller|
+    seller.custom_category_pages.each do |categoria|
+      xml.url do
+        xml.loc seller_category_page_url(seller.slug, categoria)
+        xml.lastmod SitemapsController::CATEGORY_PAGES_LASTMOD.fetch(categoria).iso8601
+        xml.changefreq "monthly"
+      end
+    end
+  end
+
   @products.each do |product|
     xml.url do
       xml.loc product_url(product.seller, product.slug)

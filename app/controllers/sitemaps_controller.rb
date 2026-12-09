@@ -10,6 +10,9 @@ class SitemapsController < StorefrontController
     privacy_policy: Time.utc(2026, 9, 24)
   }.freeze
 
+  # Mesma regra das páginas fixas: atualize ao editar a view da categoria.
+  CATEGORY_PAGES_LASTMOD = { "canecas-personalizadas" => Time.utc(2026, 12, 9) }.freeze
+
   def show
     products = Product.publicly_visible
     @products = products.includes(:seller).order(:slug)
