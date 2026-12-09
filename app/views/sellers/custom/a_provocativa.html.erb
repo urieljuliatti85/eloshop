@@ -20,7 +20,7 @@
             <div class="product-info">
               <h3><%= product.name %></h3>
               <p><%= product.category&.name.presence || truncate(product.description.to_s.squish, length: 52) %></p>
-              <span class="product-link"><%= format_price(product.starting_price_cents) %></span>
+              <span class="product-link">Solicitar orçamento</span>
             </div>
           <% end %>
         </article>
@@ -28,16 +28,16 @@
     </div></div></section>
   <%# Categorias que o ateliê personaliza sob pedido: cada card abre o WhatsApp com a própria mensagem. %>
   <% personalize_items = [
-    { image: "canecas", name: "Canecas", alt: "Caneca personalizada com ilustração de gato", tagline: "Seu café, sua atitude.", message: "Quero uma caneca personalizada!" },
-    { image: "camisetas", name: "Camisetas", alt: "Camiseta preta personalizada com gato", tagline: "Vista o que você acredita.", message: "Quero uma camiseta personalizada!" },
-    { image: "adesivos", name: "Adesivos", alt: "Adesivo ilustrado de gato preto", tagline: "Atitude em qualquer superfície.", message: "Quero um adesivo personalizado!" },
-    { image: "buttons", name: "Buttons", alt: "Buttons personalizados com ilustração de gato", tagline: "Pequenos no tamanho, enormes na atitude.", message: "Quero um button personalizado!" },
-    { image: "patches", name: "Patches", alt: "Patch bordado com rosto de gato", tagline: "Deixe sua marca por onde passar.", message: "Quero um patch personalizado!" },
-    { image: "cadernos", name: "Cadernos", alt: "Caderno personalizado com gato na capa", tagline: "Ideias fora da linha.", message: "Quero um caderno personalizado!" },
-    { image: "canetas", name: "Canetas", alt: "Caneta preta personalizada", tagline: "Assine com personalidade.", message: "Quero uma caneta personalizada!" },
-    { image: "estojos", name: "Estojos", alt: "Estojo personalizado com gato", tagline: "Organize sem perder o estilo.", message: "Quero um estojo personalizado!" },
-    { image: "bags", name: "Bags", alt: "Bolsa preta personalizada", tagline: "Leve sua atitude com você.", message: "Quero uma bag personalizada!" },
-    { image: "pochetes", name: "Pochetes", alt: "Pochete preta personalizada", tagline: "Praticidade nada convencional.", message: "Quero uma pochete personalizada!" }
+    { image: "canecas", name: "Canecas", alt: "Caneca personalizada com ilustração de gato", tagline: "Seu café, sua atitude.", message: "[A Provocativa] Quero uma caneca personalizada!" },
+    { image: "camisetas", name: "Camisetas", alt: "Camiseta preta personalizada com gato", tagline: "Vista o que você acredita.", message: "[A Provocativa] Quero uma camiseta personalizada!" },
+    { image: "adesivos", name: "Adesivos", alt: "Adesivo ilustrado de gato preto", tagline: "Atitude em qualquer superfície.", message: "[A Provocativa] Quero um adesivo personalizado!" },
+    { image: "buttons", name: "Buttons", alt: "Buttons personalizados com ilustração de gato", tagline: "Pequenos no tamanho, enormes na atitude.", message: "[A Provocativa] Quero um button personalizado!" },
+    { image: "patches", name: "Patches", alt: "Patch bordado com rosto de gato", tagline: "Deixe sua marca por onde passar.", message: "[A Provocativa] Quero um patch personalizado!" },
+    { image: "cadernos", name: "Cadernos", alt: "Caderno personalizado com gato na capa", tagline: "Ideias fora da linha.", message: "[A Provocativa] Quero um caderno personalizado!" },
+    { image: "canetas", name: "Canetas", alt: "Caneta preta personalizada", tagline: "Assine com personalidade.", message: "[A Provocativa] Quero uma caneta personalizada!" },
+    { image: "estojos", name: "Estojos", alt: "Estojo personalizado com gato", tagline: "Organize sem perder o estilo.", message: "[A Provocativa] Quero um estojo personalizado!" },
+    { image: "bags", name: "Bags", alt: "Bolsa preta personalizada", tagline: "Leve sua atitude com você.", message: "[A Provocativa] Quero uma bag personalizada!" },
+    { image: "pochetes", name: "Pochetes", alt: "Pochete preta personalizada", tagline: "Praticidade nada convencional.", message: "[A Provocativa] Quero uma pochete personalizada!" }
   ] %>
   <section class="section products" id="personalize"><div class="container"><div class="section-heading"><span class="eyebrow">Escolha sua atitude</span><h2>Provoque com suas ideias: <span class="highlight">Personalize!</span></h2><p>Peças para acompanhar sua rotina sem abrir mão da sua identidade. Escolha uma categoria e personalize do seu jeito.</p></div>
     <div class="product-grid">

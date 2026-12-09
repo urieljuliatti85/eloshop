@@ -719,6 +719,13 @@ class Seller < ApplicationRecord
     CUSTOM_PAGES[slug]
   end
 
+  # Ateliê com página própria vende por orçamento (WhatsApp): o preço não
+  # aparece e a peça não entra no carrinho.
+  # shortcut: vale para todo ateliê de CUSTOM_PAGES, upgrade para coluna se outro ateliê precisar dissociar.
+  def quote_only?
+    custom_page.present?
+  end
+
   def storefront_products
     products.publicly_visible
       .order(created_at: :desc)

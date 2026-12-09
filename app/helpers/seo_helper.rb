@@ -39,7 +39,7 @@ module SeoHelper
   def product_meta_description(product)
     text = product.description.to_s.squish.presence ||
       "#{product.name.to_s.squish}, peça artesanal feita à mão pelo ateliê #{product.seller.name}. " \
-      "#{format_price(product.starting_price_cents)} na EloShop."
+      "#{product.seller.quote_only? ? 'Sob orçamento' : format_price(product.starting_price_cents)} na EloShop."
 
     truncate(text, length: 160)
   end
@@ -114,6 +114,7 @@ module SeoHelper
       }
     }
 
+    data.delete("offers") if product.seller.quote_only?
     data["image"] = rails_blob_url(product.main_image) if product.main_image.attached?
 
     if product.reviews_count.positive?

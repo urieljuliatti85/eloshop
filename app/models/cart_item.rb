@@ -22,6 +22,7 @@ class CartItem < ApplicationRecord
   validate :product_available_for_requested_quantity
   validate :personalizations_valid_for_product
   validate :same_seller_as_cart
+  validate :product_not_quote_only
 
   def unit_price_cents
     product_variant&.price_cents || product.price_cents
@@ -152,6 +153,10 @@ class CartItem < ApplicationRecord
 
       errors.add(:personalizations, "#{option.label} é obrigatório")
     end
+  end
+
+  def product_not_quote_only
+    errors.add(:product, "é vendida só por orçamento, fale com o ateliê") if product&.seller&.quote_only?
   end
 
   def same_seller_as_cart
