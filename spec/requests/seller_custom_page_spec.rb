@@ -40,8 +40,18 @@ RSpec.describe "Seller custom page", type: :request do
 
     expect(response.body).to include('id="personalize"', "Personalize!")
     expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20fazer%20uma%20encomenda")
-    expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 12
+    expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 2
+    expect(response.body).to include('href="https://wa.me/5511999990000?text=Quero%20uma%20caneca%20personalizada%21"')
+    expect(response.body).to include('href="https://wa.me/5511999990000?text=Quero%20um%20adesivo%20personalizado%21"')
     expect(response.body).not_to include("mailto:")
+  end
+
+  it "leads the hero with Personalize! and keeps the products link secondary" do
+    get seller_path(seller.slug)
+
+    expect(response.body).to include('class="btn btn-primary" href="#personalize"')
+    expect(response.body).to include('class="hero-link" href="#produtos"')
+    expect(response.body).to include("Não usamos práticas industrializadas")
   end
 
   it "keeps the newsletter form out of the page" do
