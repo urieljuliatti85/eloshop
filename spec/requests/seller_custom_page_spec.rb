@@ -41,8 +41,8 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).to include('id="personalize"', "Personalize!")
     expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20fazer%20uma%20encomenda")
     expect(response.body.scan('href="https://wa.me/5511999990000"').size).to be >= 2
-    expect(response.body).to include('href="https://wa.me/5511999990000?text=Quero%20uma%20caneca%20personalizada%21"')
-    expect(response.body).to include('href="https://wa.me/5511999990000?text=Quero%20um%20adesivo%20personalizado%21"')
+    expect(response.body).to include('href="https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20uma%20caneca%20personalizada%21"')
+    expect(response.body).to include('href="https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20um%20adesivo%20personalizado%21"')
     expect(response.body).not_to include("mailto:")
   end
 
@@ -52,6 +52,35 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).to include('class="btn btn-primary" href="#personalize"')
     expect(response.body).to include('class="hero-link" href="#produtos"')
     expect(response.body).to include("Não usamos práticas industrializadas")
+  end
+
+  it "sells by quote: no price on the page or the product page, and a WhatsApp quote button" do
+    get seller_path(seller.slug)
+    expect(response.body).not_to include("45,00")
+    expect(response.body).to include("Solicitar orçamento")
+
+    get product_path(seller, product.slug)
+    expect(response.body).not_to include("45,00")
+    expect(response.body).not_to include("Adicionar ao carrinho")
+    expect(response.body).not_to include('"offers"')
+    expect(response.body).to include("https://wa.me/5511999990000?text=Quero%20solicitar%20um%20or%C3%A7amento%3A%20Caneca%20do%20gato")
+  end
+
+  it "does not put a quote-only piece in the cart" do
+    post cart_items_path, params: { product_id: product.id, quantity: 1 }
+
+    expect(CartItem.where(product: product)).to be_empty
+  end
+
+  it "keeps the price on other sellers' product pages" do
+    other = approved_seller
+    other_product = Product.create!(seller: other, name: "Vaso comum", sku: "COM-002", price_cents: 3_000, stock_quantity: 2,
+                                    currency: "BRL", status: :active)
+
+    get product_path(other, other_product.slug)
+
+    expect(response.body).to include("30,00")
+    expect(response.body).to include("Adicionar ao carrinho")
   end
 
   it "keeps the newsletter form out of the page" do

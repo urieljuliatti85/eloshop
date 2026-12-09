@@ -7,7 +7,7 @@
 <% content_for :body_class, "home-background" %>
 
 <div class="w-full">
-  <%# Carrossel de quatro banners. A faixa é uma lista rolável com scroll-snap:
+  <%# Carrossel de dois banners. A faixa é uma lista rolável com scroll-snap:
       sem JavaScript os dois continuam alcançáveis pela rolagem horizontal, e
       o Stimulus só acrescenta os controles e o avanço automático. Mesmo
       princípio da faixa de categorias abaixo. %>
@@ -19,12 +19,32 @@
                         focusin->carousel#stop focusout->carousel#start">
     <ul class="flex snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-[2rem] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         data-carousel-target="track">
-      <%# Primeiro banner: convite ao Instagram. Vermelho da marca com o
+      <%# Primeiro banner: convite ao pré-cadastro de ateliês e armarinhos. %>
+      <li class="relative w-full flex-none snap-start overflow-hidden bg-brand-700"
+          data-carousel-target="slide" aria-label="1 de 2">
+        <div class="pointer-events-none absolute inset-3 rounded-[1.6rem] border-2 border-dashed border-white/35 sm:inset-4"></div>
+
+        <div class="relative flex max-w-2xl flex-col items-start gap-6 px-8 py-16 md:px-16 md:py-20">
+          <span class="rounded-full bg-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white">Pré-cadastro</span>
+
+          <h1 class="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
+            Tem um ateliê ou um armarinho? Venda na EloShop.
+          </h1>
+
+          <p class="max-w-md text-lg leading-relaxed text-white/90">
+            Deixe seu contato no pré-cadastro e nossa equipe fala com você sobre os próximos passos.
+          </p>
+
+          <%= link_to "Faça já o seu pré-cadastro", new_pre_registration_path, class: "rounded-full bg-white px-8 py-4 text-sm font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50" %>
+        </div>
+      </li>
+
+      <%# Segundo banner: convite ao Instagram. Vermelho da marca com o
           pesponto branco tracejado na borda, a mesma costura da aba "Quem
           vende" de Como funciona. O link sai do site, por isso abre em nova
           aba e diz isso ao leitor de tela. %>
       <li class="relative w-full flex-none snap-start overflow-hidden bg-brand-600"
-          data-carousel-target="slide" aria-label="1 de 4">
+          data-carousel-target="slide" aria-label="2 de 2">
         <div class="pointer-events-none absolute inset-3 rounded-[1.6rem] border-2 border-dashed border-white/45 sm:inset-4"></div>
         <%# Ícone grande só do `md` em diante: no celular ficava atrás do texto. %>
         <div class="pointer-events-none absolute top-1/2 right-10 hidden -translate-y-1/2 text-white/10 md:block">
@@ -52,106 +72,6 @@
         </div>
       </li>
 
-      <%# Cartão branco sobre a paisagem: o gradiente laranja competia com o
-          fundo, que agora é a foto do pôr do sol. O texto inverte junto —
-          escuro sobre claro. %>
-      <%# Metade transparente: a paisagem atravessa o cartão. O texto ganha
-          sombra para sobreviver ao que passa por trás. %>
-      <li class="relative w-full flex-none snap-start overflow-hidden bg-white/50"
-          data-carousel-target="slide" aria-label="2 de 4">
-        <div class="pointer-events-none absolute -right-20 top-1/2 h-96 w-96 -translate-y-1/2 rounded-full bg-brand-100/60 blur-3xl"></div>
-        <div class="pointer-events-none absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-sand-100/70 blur-3xl"></div>
-
-        <div class="relative flex max-w-2xl flex-col items-start gap-6 px-8 py-16 md:px-16 md:py-20">
-          <span class="rounded-full bg-brand-50 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-brand-600">Direto de quem cria</span>
-
-          <%# Sem <br>: a largura do bloco já quebra o título depois de
-              "únicas.", e o texto segue íntegro para leitores de tela e
-              para o teste. %>
-          <h1 class="text-4xl font-black leading-[1.05] tracking-tight text-ink sm:text-5xl md:text-6xl">
-            Encontre peças únicas. Conheça quem as faz.
-          </h1>
-
-          <%# Texto forte, e não `ink-muted`: sobre o cartão translúcido o
-              cinza claro perdia contraste contra o céu que passa por trás. %>
-          <p class="max-w-md text-lg font-medium leading-relaxed text-ink">
-            Descubra criações artesanais de ateliês independentes, conheça a história por trás de cada peça e escolha algo especial para você ou para presentear.
-          </p>
-
-          <%= link_to "Explorar produtos", products_path, class: "rounded-full bg-brand-600 px-8 py-4 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700" %>
-        </div>
-      </li>
-
-      <%# O banner do artesão fala com ele, não com o comprador: foto do
-          ateliê no lugar do gradiente puro. O véu escuro por cima existe para
-          o texto branco manter contraste sobre qualquer região da foto —
-          sem ele, o título cai em cima dos pincéis claros. %>
-      <li class="relative w-full flex-none snap-start overflow-hidden bg-ink"
-          data-carousel-target="slide" aria-label="3 de 4">
-        <%# alt vazio: a foto é decorativa, e o título ao lado já diz do que
-            se trata (§62). %>
-        <%= image_tag "atelie-banner.jpg", alt: "", loading: "lazy",
-              class: "absolute inset-0 h-full w-full object-cover" %>
-        <%# Dois véus: no mobile o texto ocupa a largura toda e precisa de um
-            escurecimento uniforme; a partir de md ele fica só na metade
-            esquerda, e o gradiente horizontal devolve as cores da foto à
-            direita. %>
-        <div class="absolute inset-0 bg-ink/70 md:bg-gradient-to-r md:from-ink/95 md:via-ink/70 md:to-transparent"></div>
-
-        <div class="relative flex max-w-2xl flex-col items-start gap-6 px-8 py-16 md:px-16 md:py-20">
-          <span class="rounded-full bg-white/25 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white">Para o Artesão</span>
-
-          <h2 class="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
-            Venda suas peças mais criativas através do nosso Ateliê
-          </h2>
-
-          <p class="max-w-md text-lg leading-relaxed text-white/90">
-            Você pode optar em vender cada peça em pequenas tiragens ou sob encomenda. Conheça o nosso Ateliê e comece a vender!
-          </p>
-
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <%= link_to "Seja um artesão", new_seller_registration_path, class: "rounded-full bg-white px-8 py-4 text-sm font-semibold text-brand-600 shadow-sm transition hover:bg-brand-50" %>
-            <%= link_to "Veja como funciona", how_it_works_path(aba: "vende"), class: "text-sm font-semibold text-white underline underline-offset-4 hover:text-white/80" %>
-          </div>
-        </div>
-      </li>
-
-      <%# O banner do distribuidor de insumos (ADR 007) fala com quem fornece
-          material. Sem foto própria ainda: o marrom escuro da marca com o
-          mesmo pesponto do primeiro banner e uma caixa desenhada à direita,
-          só do `md` em diante (no celular ficaria atrás do texto). O botão de
-          cadastro segue a chave do cadastro do distribuidor: desligada, o
-          banner leva só a "Como funciona", sem cair num 404. %>
-      <li class="relative w-full flex-none snap-start overflow-hidden bg-[#3d1107]"
-          data-carousel-target="slide" aria-label="4 de 4">
-        <div class="pointer-events-none absolute inset-3 rounded-[1.6rem] border-2 border-dashed border-white/30 sm:inset-4"></div>
-        <div class="pointer-events-none absolute top-1/2 right-10 hidden -translate-y-1/2 text-white/10 md:block" aria-hidden="true">
-          <svg class="size-72 md:size-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 8-9-5-9 5 9 5 9-5z"/><path d="m3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
-        </div>
-
-        <div class="relative flex max-w-2xl flex-col items-start gap-6 px-8 py-16 md:px-16 md:py-20">
-          <span class="rounded-full bg-white/20 px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white">Para o Armarinho</span>
-
-          <h2 class="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
-            Venda insumos para quem faz à mão
-          </h2>
-
-          <p class="max-w-md text-lg leading-relaxed text-white/90">
-            Fios, tecidos, argila, ferragens, embalagens: forneça material para os artesãos numa vitrine de insumos própria, com o pagamento direto na sua conta do Mercado Pago.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-            <% if DistributorRegistrationsController.signup_enabled? %>
-              <%= link_to "Cadastre seu armarinho", new_distributor_registration_path, class: "rounded-full bg-white px-8 py-4 text-sm font-semibold text-[#3d1107] shadow-sm transition hover:bg-brand-50" %>
-              <%= link_to "Veja como funciona", how_it_works_path(aba: "vende", grupo: "armarinho"), class: "text-sm font-semibold text-white underline underline-offset-4 hover:text-white/80" %>
-            <% else %>
-              <%= link_to "Veja como funciona", how_it_works_path(aba: "vende", grupo: "armarinho"), class: "rounded-full bg-white px-8 py-4 text-sm font-semibold text-[#3d1107] shadow-sm transition hover:bg-brand-50" %>
-            <% end %>
-            <%= link_to "Quero ser avisado", new_pre_registration_path, class: "rounded-full border border-white/60 px-8 py-4 text-sm font-semibold text-white transition hover:bg-white/10" %>
-          </div>
-        </div>
-      </li>
-
     </ul>
 
     <%# Controles só aparecem com JavaScript: sem ele a rolagem da própria
@@ -165,7 +85,7 @@
       </button>
 
       <div class="flex items-center gap-2" role="tablist">
-        <% 4.times do |index| %>
+        <% 2.times do |index| %>
           <%# Branco translúcido: o cinza sumia sobre o céu laranja do fundo.
               O ponto ativo vira `bg-brand-500` pelo controller. %>
           <button type="button" class="h-2.5 w-2.5 cursor-pointer rounded-full bg-white/70 transition"

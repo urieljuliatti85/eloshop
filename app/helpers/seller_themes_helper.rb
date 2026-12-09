@@ -92,6 +92,11 @@ module SellerThemesHelper
     text ? "#{url}?text=#{ERB::Util.url_encode(text)}" : url
   end
 
+  # Botão "Solicitar orçamento" de uma peça: abre o WhatsApp do ateliê já com o nome dela.
+  def product_quote_url(product)
+    seller_whatsapp_url(product.seller, "Quero solicitar um orçamento: #{product.name}")
+  end
+
   THEME_CHOICE_CLASS = "group flex cursor-pointer flex-col items-stretch gap-2 rounded-2xl border border-stone-200 bg-white p-2.5 " \
                        "transition hover:border-stone-400 has-[:checked]:border-stone-900 has-[:checked]:ring-2 " \
                        "has-[:checked]:ring-stone-900 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand-400".freeze

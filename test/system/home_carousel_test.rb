@@ -1,44 +1,22 @@
 require "application_system_test_case"
 
 class HomeCarouselTest < ApplicationSystemTestCase
-  test "the visitor reaches the artisan banner through the carousel controls" do
+  test "the visitor reaches the Instagram banner through the carousel controls" do
     visit root_path
 
-    # Os dois banners estão no HTML desde o começo — o carrossel move a faixa,
-    # não troca o conteúdo.
-    assert_text "Encontre peças únicas. Conheça quem as faz."
-    assert_text "Venda suas peças mais criativas através do nosso Ateliê"
-
-    # Os controles só existem com JavaScript; sem ele a rolagem da faixa dá
-    # conta e um botão inerte seria pior que nenhum.
-    assert_selector "button[aria-label='Próximo banner']"
-
-    # O banner do artesão é o terceiro (o primeiro é o do Instagram).
+    assert_text "Tem um ateliê ou um armarinho? Venda na EloShop."
+    # Os controles só existem com JavaScript; sem ele a rolagem da faixa dá conta.
     click_button "Próximo banner"
-    click_button "Próximo banner"
-    # Dentro do carrossel: o mesmo rótulo existe no topo, no menu da direita.
-    within("[aria-roledescription='carrossel']") { click_link "Seja um artesão" }
 
-    assert_current_path new_pre_registration_path
+    assert_selector "[aria-label='Ir para o banner 2'][aria-selected='true']"
   end
 
-  # O quarto banner é o do armarinho (ADR 007).
-  test "the visitor reaches the distributor banner, which leads to its how-it-works group" do
-    visit root_path
-    assert_text "Venda insumos para quem faz à mão"
-
-    3.times { click_button "Próximo banner" }
-    assert_selector "[aria-label='Ir para o banner 4'][aria-selected='true']"
-    within("[aria-roledescription='carrossel'] [aria-label='4 de 4']") { click_link "Cadastre seu armarinho" }
-
-    assert_current_path new_pre_registration_path
-  end
-
-  test "the carousel opens with the EloShop Instagram banner" do
+  test "the carousel opens with the pre-registration banner, followed by the Instagram one" do
     visit root_path
 
     assert_selector "[aria-label='Ir para o banner 1'][aria-selected='true']"
-    within("[aria-roledescription='carrossel'] [aria-label='1 de 4']") do
+    within("[aria-roledescription='carrossel'] [aria-label='1 de 2']") { assert_link "Faça já o seu pré-cadastro", href: new_pre_registration_path }
+    within("[aria-roledescription='carrossel'] [aria-label='2 de 2']") do
       assert_link "Seguir @eloshop__ no Instagram (abre em nova aba)", href: "https://www.instagram.com/eloshop__"
     end
   end

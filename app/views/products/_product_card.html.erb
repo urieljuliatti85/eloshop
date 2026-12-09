@@ -39,12 +39,16 @@
       </p>
       <%# data-product-price dá ao teste de sistema um alvo estável para
           verificar a ordem exibida, sem depender de classe de estilo. %>
+      <% if product.seller.quote_only? %>
+        <p class="mt-auto pt-3 text-base text-ink">Sob orçamento</p>
+      <% else %>
       <p data-product-price class="mt-auto pt-3 text-base text-ink">
         <% if product.has_variants? %>
           <span class="text-ink-muted">A partir de</span>
         <% end %>
         <%= format_price(product.starting_price_cents) %>
       </p>
+      <% end %>
     </div>
   <% end %>
 

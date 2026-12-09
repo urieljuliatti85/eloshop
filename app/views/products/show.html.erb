@@ -58,7 +58,7 @@
         Feito por <%= link_to @product.seller.name, seller_path(@product.seller.slug), class: "font-medium text-ink underline decoration-gray-300 underline-offset-4 hover:text-brand-600 hover:decoration-brand-400" %>
       </p>
 
-      <% unless @product.has_variants? %>
+      <% unless @product.has_variants? || @product.seller.quote_only? %>
         <p class="mt-3 text-2xl text-brand-600"><%= format_price(@product.price_cents) %></p>
       <% end %>
 
@@ -71,7 +71,11 @@
       <p class="order-2 mt-6 leading-relaxed text-ink-muted md:order-none"><%= @product.description %></p>
 
       <div class="order-1 mt-6 border-t border-gray-200 pt-6 md:order-none md:mt-8 md:pt-8">
-        <% if product_shown_as_available?(@product) %>
+        <%# Venda por orçamento: o botão aparece mesmo sem estoque ou pedidos abertos, a conversa é no WhatsApp. %>
+        <% if @product.seller.quote_only? %>
+          <%= link_to "Solicitar orçamento", product_quote_url(@product), target: "_blank", rel: "noopener",
+                class: "flex w-full items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700" %>
+        <% elsif product_shown_as_available?(@product) %>
           <p class="mb-4 text-sm font-medium text-green-700">Disponível</p>
           <% if seller_preparing_to_sell?(@product.seller) %>
             <p class="mb-4 text-sm text-ink-muted">Este ateliê está se preparando para começar a vender.</p>
