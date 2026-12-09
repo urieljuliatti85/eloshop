@@ -58,11 +58,11 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).not_to include("mailto:")
   end
 
-  it "leads the hero with Personalize! and keeps the products link secondary" do
+  it "leads the hero with Personalize! and pairs it with an outlined Nossos Produtos button" do
     get seller_path(seller.slug)
 
     expect(response.body).to include('class="btn btn-primary" href="#personalize"')
-    expect(response.body).to include('class="hero-link" href="#produtos"')
+    expect(response.body).to include('class="btn btn-outline" href="#produtos">Nossos Produtos</a>')
     expect(response.body).to include("Não usamos práticas industrializadas")
   end
 
