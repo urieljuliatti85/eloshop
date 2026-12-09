@@ -87,8 +87,9 @@ module SellerThemesHelper
     "https://instagram.com/#{seller.instagram_handle}"
   end
 
-  def seller_whatsapp_url(seller)
-    "https://wa.me/#{seller.whatsapp_number}"
+  def seller_whatsapp_url(seller, text = nil)
+    url = "https://wa.me/#{seller.whatsapp_number}"
+    text ? "#{url}?text=#{ERB::Util.url_encode(text)}" : url
   end
 
   THEME_CHOICE_CLASS = "group flex cursor-pointer flex-col items-stretch gap-2 rounded-2xl border border-stone-200 bg-white p-2.5 " \
