@@ -145,6 +145,14 @@ RSpec.describe "Seller custom page", type: :request do
       expect(response.body).to include("https://wa.me/5511999990000?text=%5BA%20Provocativa%5D%20Quero%20uma%20caneca%20personalizada%21")
     end
 
+    it "shows the material, lead time and care instructions" do
+      get path
+
+      expect(response.body).to include("porcelana fria")
+      expect(response.body).to include("entre 7 e 10 dias")
+      expect(response.body).to include("Lava-louças")
+    end
+
     it "is linked from the Personalize card and from the ItemList" do
       get seller_path(seller.slug)
 
