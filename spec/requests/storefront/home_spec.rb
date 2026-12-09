@@ -17,7 +17,7 @@ RSpec.describe "Storefront home", type: :request do
       get root_path
 
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("Encontre peças únicas. Conheça quem as faz.")
+      expect(response.body).to include("Faça já o seu pré-cadastro")
       expect(response.body).to include(products_path)
     end
 
@@ -32,31 +32,24 @@ RSpec.describe "Storefront home", type: :request do
       expect(response.body).to include("/produtos?q={search_term_string}")
     end
 
-    # ADR 007: o quarto banner convida o armarinho; o cadastro
-    # só aparece com a chave ligada, senão o banner leva a "Como funciona".
-    it "invites distributors in the fourth banner, following the signup switch" do
+    it "opens the carousel with the pre-registration banner" do
       get root_path
-      banner = Nokogiri::HTML(response.body).at_css("[aria-roledescription='carrossel'] [aria-label='4 de 4']")
-      expect(banner.text).to include("Venda insumos para quem faz à mão")
-      expect(banner.css("a").map { |a| a["href"] }).to include(new_distributor_registration_path, how_it_works_path(aba: "vende", grupo: "armarinho"))
 
-      Rails.configuration.x.distributors.signup_enabled = false
-      get root_path
-      banner = Nokogiri::HTML(response.body).at_css("[aria-roledescription='carrossel'] [aria-label='4 de 4']")
-      expect(banner.css("a").map { |a| a["href"] }).to eq([ how_it_works_path(aba: "vende", grupo: "armarinho"), new_pre_registration_path ])
-    ensure
-      Rails.configuration.x.distributors.signup_enabled = true
+      banner = Nokogiri::HTML(response.body).at_css("[data-carousel-target='slide']")
+      expect(banner["aria-label"]).to eq("1 de 2")
+      expect(banner.text.squish).to include("Faça já o seu pré-cadastro")
+      expect(banner.at_css("a")["href"]).to eq(new_pre_registration_path)
     end
 
-    it "opens the carousel with the EloShop Instagram banner, opening in a new tab" do
+    it "follows with the EloShop Instagram banner, opening in a new tab" do
       get root_path
 
       doc = Nokogiri::HTML(response.body)
       slides = doc.css("[data-carousel-target='slide']")
-      expect(slides.map { |slide| slide["aria-label"] }).to eq([ "1 de 4", "2 de 4", "3 de 4", "4 de 4" ])
-      expect(doc.css("[data-carousel-target='dot']").size).to eq(4)
+      expect(slides.map { |slide| slide["aria-label"] }).to eq([ "1 de 2", "2 de 2" ])
+      expect(doc.css("[data-carousel-target='dot']").size).to eq(2)
 
-      banner = slides.first
+      banner = slides[1]
       expect(banner.text.squish).to include(
         "Sejam muito bem-vindos ao nosso espaço dedicado ao artesanato!",
         "Confira o nosso Instagram e acompanhe novidades, processos criativos dos nossos artesãos, entre outros.",
@@ -85,17 +78,6 @@ RSpec.describe "Storefront home", type: :request do
       expect(hamburger.css("a[href='https://www.instagram.com/eloshop__']")).to be_empty
     end
 
-    # O carrossel é progressivo: os dois banners vêm no HTML e continuam
-    # alcançáveis pela rolagem da faixa mesmo sem JavaScript.
-    it "renders the artisan banner with its call to action" do
-      get root_path
-
-      expect(response.body).to include("Para o Artesão")
-      expect(response.body).to include("Venda suas peças mais criativas através do nosso Ateliê")
-      expect(response.body).to include("Seja um artesão")
-      expect(response.body).to include(new_seller_registration_path)
-    end
-
     it "lists the top-level categories, linking each one to the filtered catalog" do
       parent = Category.create!(name: "Casa da home")
       child = Category.create!(name: "Cozinha da home", parent: parent)
@@ -117,15 +99,13 @@ RSpec.describe "Storefront home", type: :request do
       expect(response.body).not_to include("Explore por categoria")
     end
 
-    it "sends artisans to the seller explanation from the banner and the footer" do
+    it "sends artisans to the seller explanation from the footer" do
       get root_path
 
       expect(response.body).to include(how_it_works_path(aba: "vende"))
       html = Nokogiri::HTML(response.body)
       footer_link = html.css("footer a").find { |a| a.text.strip == "Venda na EloShop" }
-      banner_link = html.css("a").find { |a| a.text.strip == "Veja como funciona" }
       expect(footer_link["href"]).to eq(how_it_works_path(aba: "vende"))
-      expect(banner_link["href"]).to eq(how_it_works_path(aba: "vende"))
     end
 
     it "shares a card image and Twitter Card tags so links preview with a picture" do
