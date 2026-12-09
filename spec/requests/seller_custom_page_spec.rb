@@ -35,6 +35,18 @@ RSpec.describe "Seller custom page", type: :request do
     expect(response.body).not_to include('href="#" aria-label="Instagram"')
   end
 
+  it "publishes the Personalize items as ItemList JSON-LD with title and description" do
+    get seller_path(seller.slug)
+
+    json = response.body[%r{<script type="application/ld\+json">(\{"@context":"https://schema.org/","@type":"ItemList".*?)</script>}m, 1]
+    items = JSON.parse(json)["itemListElement"]
+
+    expect(items.size).to eq(10)
+    expect(items.first).to include("name" => "Canecas personalizadas", "position" => 1)
+    expect(items.first["description"]).to be_present
+    expect(response.body).to include('aria-label="Personalizar canecas personalizadas pelo WhatsApp"')
+  end
+
   it "sends the Personalize cards, Contato and Quero encomendar to WhatsApp" do
     get seller_path(seller.slug)
 
