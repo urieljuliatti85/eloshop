@@ -1,0 +1,10 @@
+<footer class="foot">
+  <p class="brand-foot"><%= seller.name %></p>
+  <nav aria-label="Rodapé">
+    <a href="<%= seller_path(seller.slug, anchor: "pecas") %>">Peças</a>
+    <a href="<%= seller_path(seller.slug, anchor: "sobre") %>">Sobre</a>
+    <a href="<%= seller_path(seller.slug, anchor: "contato") %>">Contato</a>
+    <a href="<%= products_path %>">Loja EloShop</a>
+  </nav>
+  <p>&copy; <%= Time.current.year %> <%= seller.name %></p>
+</footer>

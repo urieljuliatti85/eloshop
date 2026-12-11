@@ -1,0 +1,18 @@
+<%# Moldura da marca, comum à página do ateliê e às peças dele: topo e rodapé próprios, entre o topo e o rodapé da EloShop.
+    O CSS vale só dentro de .helu (site.css), para não vazar no layout da loja. %>
+<% asset_version = Rails.public_path.join("ateliers/atelie-da-helu/assets/site.css").mtime.to_i %>
+<% content_for :head do %>
+  <link rel="stylesheet" href="/ateliers/atelie-da-helu/assets/site.css?v=<%= asset_version %>">
+<% end %>
+<div class="helu">
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<%= render "sellers/custom/atelie_da_helu/header", seller: seller %>
+<% if framed %>
+  <%# Páginas do sistema (peça): o conteúdo padrão, sobre o fundo claro da marca. %>
+  <div class="helu-page" id="conteudo"><div class="helu-page-inner"><%= content %></div></div>
+<% else %>
+  <%= content %>
+<% end %>
+<%= render "sellers/custom/atelie_da_helu/footer", seller: seller %>
+</div>
+<script src="/ateliers/atelie-da-helu/assets/site.js?v=<%= asset_version %>"></script>

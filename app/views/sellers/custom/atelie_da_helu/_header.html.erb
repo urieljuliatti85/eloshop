@@ -1,0 +1,21 @@
+<header class="bar">
+  <a class="brand" href="<%= seller_path(seller.slug, anchor: "inicio") %>" aria-label="<%= seller.name %> — início">
+    <% if seller.logo.attached? %>
+      <%= image_tag seller.logo.variant(resize_to_fill: [ 96, 96 ]), alt: "", width: 40, height: 40 %>
+    <% end %>
+    <span><%= seller.name %></span>
+  </a>
+  <nav class="menu" id="helu-menu" aria-label="Seções">
+    <a href="<%= seller_path(seller.slug, anchor: "pecas") %>">Peças</a>
+    <a href="<%= seller_path(seller.slug, anchor: "sobre") %>">Sobre</a>
+    <a href="<%= seller_path(seller.slug, anchor: "contato") %>">Contato</a>
+    <a href="<%= products_path %>">Loja</a>
+    <% if seller.whatsapp_number.present? %>
+      <a class="menu-cta" href="<%= seller_whatsapp_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %>Falar no WhatsApp</a>
+    <% end %>
+  </nav>
+  <% if seller.whatsapp_number.present? %>
+    <a class="pill" href="<%= seller_whatsapp_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %><span><span class="pill-long">Falar no </span>WhatsApp</span></a>
+  <% end %>
+  <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="helu-menu" aria-label="Abrir menu"><span aria-hidden="true"></span></button>
+</header>

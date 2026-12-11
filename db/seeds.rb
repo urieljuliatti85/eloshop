@@ -490,5 +490,26 @@ catalog.each do |item|
   attach_seed_image(product, :images, "#{product.slug}-detalhe.png", bottom, top)
 end
 
+# Ateliê com página própria (sellers/custom/atelie_da_helu) e peças fictícias,
+# só para ver a página no desenvolvimento. Os dados reais ficam no banco de produção.
+helu = Seller.find_or_initialize_by(slug: "atelie-da-helu")
+helu.assign_attributes(name: "Ateliê da Helu", owner_full_name: "Pessoa Ficticia", whatsapp_number: "5511999990001",
+                       instagram_handle: "ateliedahelu")
+helu.cpf = "39053385134" if helu.cpf.blank?
+helu.save!
+helu.showcase! if helu.showcased_at.blank?
+attach_seed_image(helu, :logo, "helu-logo.png", [ 90, 61, 40 ], [ 184, 147, 95 ])
+attach_seed_image(helu, :cover_image, "helu-capa.png", [ 230, 220, 205 ], [ 90, 61, 40 ])
+attach_seed_image(helu, :about_image, "helu-sobre.png", [ 184, 147, 95 ], [ 243, 238, 230 ])
+[ [ "Pano de boca bebê", 2_900, [ 200, 90, 80 ] ], [ "Naninha de crochê", 6_500, [ 120, 150, 110 ] ],
+  [ "Bolsinha de tecido", 8_900, [ 90, 61, 40 ] ], [ "Kit de babadores", 5_400, [ 184, 147, 95 ] ],
+  [ "Manta de algodão", 14_900, [ 140, 120, 160 ] ], [ "Chaveiro bordado", 1_900, [ 70, 120, 140 ] ] ].each_with_index do |(name, price, color), index|
+  piece = helu.products.find_or_initialize_by(sku: "HELU-#{index + 1}")
+  piece.assign_attributes(name: name, description: "#{name}, feito à mão no ateliê.", price_cents: price, currency: "BRL",
+                          stock_quantity: 5, status: "active", category: acessorios)
+  piece.save!
+  attach_seed_image(piece, :main_image, "#{piece.slug}.png", color, [ 243, 238, 230 ])
+end
+
 # Armarinhos e insumos locais de demonstração: nunca carregados em produção.
 load Rails.root.join("db/seeds/armarinhos.rb").to_s
