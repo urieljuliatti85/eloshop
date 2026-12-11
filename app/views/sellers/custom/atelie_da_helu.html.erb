@@ -1,0 +1,143 @@
+<% content_for :title, "#{@seller.name} | Ateliê na EloShop" %>
+<% content_for :meta_description, "Costura criativa e enxoval de bebê feitos à mão pelo #{@seller.name}. Conheça as peças na EloShop." %>
+<% content_for :canonical_url, seller_url(@seller.slug) %>
+<% content_for :structured_data do %>
+  <%= tag.script seller_breadcrumb_structured_data(@seller), type: "application/ld+json" %>
+<% end %>
+<%
+  lead = "#{pluralize(@products.size, "peça disponível", plural: "peças disponíveis")}, #{@products.any? ? "feitas à mão e prontas para conhecer" : "por enquanto"}."
+  # Destaques: as três primeiras peças com foto.
+  featured_products = @products.select { |product| product.main_image.attached? }.first(3)
+  has_contact = @seller.whatsapp_number.present? || @seller.instagram_handle.present?
+%>
+
+<%= custom_atelier_shell(@seller) do %>
+<div class="helu-main" id="conteudo">
+  <% if seller_preparing_to_sell?(@seller) %>
+    <p class="notice" role="status">Este ateliê está se preparando para começar a vender. Salve as peças nos favoritos para voltar a elas depois.</p>
+  <% end %>
+  <% if @seller.notice_text.present? %>
+    <p class="notice notice-seller" role="status"><%= @seller.notice_text %></p>
+  <% end %>
+
+  <section class="hero" id="inicio">
+    <% if @seller.cover_image.attached? %>
+      <%= image_tag @seller.cover_image.variant(resize_to_limit: [ 1600, 700 ]), alt: "", class: "hero-bg", fetchpriority: "high", decoding: "async" %>
+    <% end %>
+    <div class="hero-copy">
+      <% if @seller.logo.attached? %>
+        <%= image_tag @seller.logo.variant(resize_to_fill: [ 160, 160 ]), alt: "Logo do ateliê #{@seller.name}", class: "hero-logo", width: 96, height: 96 %>
+      <% end %>
+      <p class="eyebrow">Ateliê na EloShop</p>
+      <h1><%= @seller.name %></h1>
+      <p class="tagline">Costura criativa &middot; Enxoval de bebê</p>
+      <div class="actions">
+        <a class="btn" href="#pecas">Ver as peças</a>
+        <% if @seller.instagram_handle.present? %>
+          <a class="btn ghost" href="<%= seller_instagram_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_da_helu/icon", name: "instagram" %>Instagram</a>
+        <% end %>
+        <% if @seller.whatsapp_number.present? %>
+          <a class="btn ghost" href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %>WhatsApp</a>
+        <% end %>
+      </div>
+    </div>
+  </section>
+  <div class="scallop" aria-hidden="true"></div>
+  <section class="lede reveal"><p><%= lead %></p></section>
+
+  <% if featured_products.any? %>
+    <div class="featured" data-carousel>
+      <% featured_products.each_with_index do |product, index| %>
+        <%= link_to product_path(product.seller, product.slug), "aria-label": product.name, class: "reveal", style: "--i: #{index}" do %>
+          <%= image_tag product.main_image.variant(resize_to_fill: [ 720, 900 ]), alt: product.name, decoding: "async" %>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <section class="pieces reveal" id="pecas" aria-labelledby="pecas-titulo">
+    <div class="head"><h2 id="pecas-titulo">As peças</h2><a class="link" href="<%= products_path %>">Ver toda a loja</a></div>
+    <% if @products.any? %>
+      <ul class="pieces-grid">
+        <% @products.each_with_index do |product, index| %>
+          <% available = product_shown_as_available?(product) %>
+          <% subtitle = product.category&.name.presence %>
+          <li class="card reveal" style="--i: <%= index % 4 %>">
+            <%= link_to product_path(product.seller, product.slug) do %>
+              <span class="photo">
+                <% if product.main_image.attached? %>
+                  <%= image_tag product.main_image.variant(Product::CARD_IMAGE_VARIANT), alt: product.name, loading: "lazy", width: 400, height: 400 %>
+                <% end %>
+                <% if product.availability_type_one_of_a_kind? %>
+                  <span class="tag">Peça única</span>
+                <% elsif product.availability_type_made_to_order? %>
+                  <span class="tag">Sob encomenda</span>
+                <% end %>
+                <% unless available %>
+                  <span class="soldout"><%= seller_not_accepting_orders?(product) ? "Ateliê em preparação" : "Indisponível" %></span>
+                <% end %>
+              </span>
+              <span class="name"><%= product.name %></span>
+              <% if subtitle %><span class="sub"><%= subtitle %></span><% end %>
+              <span class="price" data-product-price>
+                <% if product.has_variants? %><small>A partir de</small> <% end %><%= format_price(product.starting_price_cents) %>
+              </span>
+              <span class="ask" aria-hidden="true">Ver peça &rarr;</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty">Em breve, novas peças por aqui.</p>
+    <% end %>
+  </section>
+
+    <section class="about reveal with-image" id="sobre">
+      <img src="/ateliers/atelie-da-helu/assets/sobre.jpg" alt="Pano de prato artesanal do <%= @seller.name %>, com estampa de folhas de outono" width="1000" height="776" loading="lazy">
+      <div>
+        <h2>Sobre o ateliê</h2>
+        <div class="prose">
+          <p>Cada peça é criada artesanalmente, com criatividade, carinho e dedicação em cada detalhe.</p>
+          <p>Nosso ateliê é especializado em artesanato e costura criativa, desenvolvendo peças exclusivas com materiais cuidadosamente selecionados e acabamento feito com atenção.</p>
+          <p>Produzimos itens decorativos, acessórios para o dia a dia, enxovais de bebê e presentes especiais, unindo beleza, funcionalidade e personalidade.</p>
+          <p>Acreditamos no valor do trabalho feito à mão: cada criação carrega tempo, cuidado e autenticidade, tornando-se única e feita para acompanhar boas histórias.</p>
+          <p><strong>Feito à mão, com carinho e atenção a cada detalhe.</strong></p>
+        </div>
+      </div>
+    </section>
+
+  <% if @seller.whatsapp_number.present? %>
+    <section class="closing reveal">
+      <h2>Ficou com dúvida sobre uma peça?</h2>
+      <a class="btn" href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener nofollow">
+        <%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %>
+        Falar no WhatsApp
+      </a>
+    </section>
+  <% end %>
+
+  <% if has_contact %>
+    <section class="contact reveal" id="contato">
+      <h2>Contato</h2>
+      <ul class="info">
+        <% if @seller.instagram_handle.present? %>
+          <li><%= render "sellers/custom/atelie_da_helu/icon", name: "instagram" %><span>Instagram:</span> <a href="<%= seller_instagram_url(@seller) %>" target="_blank" rel="noopener nofollow">@<%= @seller.instagram_handle %></a></li>
+        <% end %>
+        <% if @seller.whatsapp_number.present? %>
+          <li><%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %><span>WhatsApp:</span> <a href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener nofollow">Conversar agora</a></li>
+        <% end %>
+      </ul>
+      <% if @seller.whatsapp_number.present? %>
+        <%# O envio abre o WhatsApp com a mensagem pronta (site.js); nada passa pelo servidor. %>
+        <form id="whatsapp-form" data-number="<%= @seller.whatsapp_number %>" data-business="<%= @seller.name %>">
+          <label for="nome">Seu nome</label>
+          <input id="nome" name="nome" required autocomplete="name" maxlength="80">
+          <label for="mensagem">Mensagem</label>
+          <textarea id="mensagem" name="mensagem" rows="4" required maxlength="500"></textarea>
+          <button class="btn" type="submit"><%= render "sellers/custom/atelie_da_helu/icon", name: "whatsapp" %>Enviar pelo WhatsApp</button>
+        </form>
+      <% end %>
+    </section>
+  <% end %>
+</div>
+<% end %>
