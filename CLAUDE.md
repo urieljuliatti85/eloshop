@@ -1506,6 +1506,16 @@ Pegadinhas conhecidas:
 
 Ao passar uma tarefa inacabada de um agente para outro (por exemplo, do Claude Code para o Cursor), registre o estado em `tmp/handoff.md` (o `tmp/` não é versionado): branch, o que já foi feito, o que falta, o que não mexer e o que já foi autorizado. Quem assume lê esse arquivo antes de começar.
 
+#### IAs de reserva
+
+Quando o Claude Code fica sem tokens, outra IA (Antigravity, Grok, Codex ou Kiro) pode continuar a tarefa, uma por vez, numa cópia separada do repositório: um git worktree em `../eloshop-wt-<ia>`, no branch `ai/<ia>`, criado a partir do branch da tarefa pelo script `ai-switch`. Quem assume:
+
+1. Lê `tmp/handoff.md` antes de começar e faz só o próximo passo descrito lá.
+2. Segue o fluxo de git acima: pergunta antes de cada commit, nunca dá push, não abre PR e não faz merge. Quem junta o trabalho no branch da tarefa é o Uriel, com o script `ai-return`.
+3. Escreve a mensagem de commit no formato `tipo(área): descrição`, com o nome da IA no fim: `feat(checkout): webhook do pix [grok]`.
+4. Só mexe em `db/migrate` se o handoff autorizar.
+5. Antes de parar, atualiza `tmp/handoff.md`, que fica fora do git.
+
 ### O repositório é público
 
 Desde 2026-11-12 o repositório é público de vez (decisão do Uriel): qualquer pessoa lê os arquivos, o histórico, as mensagens de commit, os títulos e descrições de PR e os comentários no GitHub. A `main` é protegida pelo ruleset "Proteção da main" (PR obrigatório, os seis jobs do CI verdes, sem force-push e sem exclusão); ao renomear um job do CI, atualize o ruleset, senão o merge trava.
