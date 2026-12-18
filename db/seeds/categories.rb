@@ -25,6 +25,10 @@ module CategorySeed
         "Têxteis para casa", "Iluminação", "Organização", "Jardim e plantas",
         "Banho e mesa posta", "Quadros e arte de parede", "Móveis e peças de madeira"
       ],
+      "Crochê" => [
+        "Bolsas & Acessórios", "Colares & Bijus", "Decoração & Casa",
+        "Vestuário & Xales", "Amigurumis & Presentes"
+      ],
       "Moda" => [
         "Roupas", "Bolsas e carteiras", "Joias e bijuterias", "Calçados e sandálias",
         "Chapéus e lenços", "Moda praia", "Bordados e patches"

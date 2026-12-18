@@ -713,7 +713,8 @@ class Seller < ApplicationRecord
   # pergunta se a peça aceita compra rápida e isso era 1 query por card.
   # Ateliês com página feita à mão (slug → pasta em sellers/custom). Entra no
   # deploy, não no banco: o ateliê não edita esse layout.
-  CUSTOM_PAGES = { "a-provocativa" => "a_provocativa", "atelie-da-helu" => "atelie_da_helu" }.freeze
+  CUSTOM_PAGES = { "a-provocativa" => "a_provocativa", "atelie-da-helu" => "atelie_da_helu",
+                   "atelie-da-sandrinha" => "atelie_da_sandrinha" }.freeze
 
   def custom_page
     CUSTOM_PAGES[slug]
@@ -732,7 +733,7 @@ class Seller < ApplicationRecord
   # Páginas próprias cujo ateliê vende por orçamento (WhatsApp): o preço não
   # aparece e a peça não entra no carrinho. As demais vendem pelo checkout.
   # shortcut: lista fixa no código, upgrade para coluna se o ateliê precisar mudar isso sozinho.
-  QUOTE_ONLY_PAGES = %w[a_provocativa].freeze
+  QUOTE_ONLY_PAGES = %w[a_provocativa atelie_da_sandrinha].freeze
 
   def quote_only?
     custom_page.in?(QUOTE_ONLY_PAGES)

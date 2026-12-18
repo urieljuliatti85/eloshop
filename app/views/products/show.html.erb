@@ -18,7 +18,7 @@
 <%# Ateliê com página feita à mão: a peça aparece dentro da moldura da marca
     (Seller#custom_page); os demais seguem a PDP padrão. %>
 <%= custom_atelier_shell(@product.seller, framed: true) do %>
-<div class="w-full">
+<div class="w-full <%= "sandrinha-product-page" if @product.seller.custom_page == "atelie_da_sandrinha" %>">
   <nav class="mb-8 text-sm text-ink-muted">
     <%= link_to "Início", root_path, class: "hover:text-brand-600" %>
     <span class="mx-2">/</span>
@@ -73,8 +73,13 @@
       <div class="order-1 mt-6 border-t border-gray-200 pt-6 md:order-none md:mt-8 md:pt-8">
         <%# Venda por orçamento: o botão aparece mesmo sem estoque ou pedidos abertos, a conversa é no WhatsApp. %>
         <% if @product.seller.quote_only? %>
-          <%= link_to "Solicitar orçamento", product_quote_url(@product), target: "_blank", rel: "noopener",
-                class: "flex w-full items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700" %>
+          <% if @product.seller.whatsapp_number.present? %>
+            <%= link_to(@product.seller.custom_page == "atelie_da_sandrinha" ? "Pedir por encomenda" : "Solicitar orçamento",
+                  product_quote_url(@product), target: "_blank", rel: "noopener nofollow",
+                  class: "sandrinha-order-button flex w-full items-center justify-center rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-700") %>
+          <% else %>
+            <p class="text-sm text-ink-muted">O WhatsApp deste ateliê ainda não está cadastrado.</p>
+          <% end %>
         <% elsif product_shown_as_available?(@product) %>
           <p class="mb-4 text-sm font-medium text-green-700">Disponível</p>
           <% if seller_preparing_to_sell?(@product.seller) %>

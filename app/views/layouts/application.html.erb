@@ -51,6 +51,7 @@
       abas no rodapé do celular. Controllers fora da vitrine também usam este
       layout, daí o respond_to?. %>
   <% account_area = respond_to?(:account_area?) && account_area? %>
+  <% custom_atelier_page = content_for?(:custom_atelier_page) %>
   <% analytics_enabled = google_analytics_measurement_id.present? && analytics_page.present? %>
   <%# Páginas medidas usam navegação completa: ao entrar em carrinho, conta ou
       pedido, o documento anterior (inclusive o script do Google) é destruído. %>
@@ -66,16 +67,20 @@
     <%= render "layouts/flash_message", message: flash[:notice], variant: :success %>
     <%= render "layouts/flash_message", message: flash[:alert], variant: :error %>
 
-    <main class="container mx-auto flex-1 px-5 py-12">
-      <% if account_area %>
-        <div class="account-shell">
-          <%= render "layouts/account_sidebar" %>
-          <div class="min-w-0"><%= yield %></div>
-        </div>
-      <% else %>
-        <%= yield %>
-      <% end %>
-    </main>
+    <% if custom_atelier_page %>
+      <div class="atelier-layout-main"><%= yield %></div>
+    <% else %>
+      <main class="container mx-auto flex-1 px-5 py-12">
+        <% if account_area %>
+          <div class="account-shell">
+            <%= render "layouts/account_sidebar" %>
+            <div class="min-w-0"><%= yield %></div>
+          </div>
+        <% else %>
+          <%= yield %>
+        <% end %>
+      </main>
+    <% end %>
 
     <%= render "layouts/footer" %>
     <%# No celular, a área do cliente tem as abas da conta; o resto da loja,

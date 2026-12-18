@@ -94,7 +94,8 @@ module SellerThemesHelper
 
   # Botão "Solicitar orçamento" de uma peça: abre o WhatsApp do ateliê já com o nome dela.
   def product_quote_url(product)
-    seller_whatsapp_url(product.seller, "Quero solicitar um orçamento: #{product.name}")
+    message = product.seller.custom_page == "atelie_da_sandrinha" ? "Olá! Quero encomendar #{product.name}." : "Quero solicitar um orçamento: #{product.name}"
+    seller_whatsapp_url(product.seller, message)
   end
 
   THEME_CHOICE_CLASS = "group flex cursor-pointer flex-col items-stretch gap-2 rounded-2xl border border-stone-200 bg-white p-2.5 " \

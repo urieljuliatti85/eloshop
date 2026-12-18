@@ -53,7 +53,7 @@
       <section class="admin-card p-5 sm:p-6">
         <p class="admin-section-label">Informações comerciais</p>
         <dl class="mt-5 grid gap-5 sm:grid-cols-2">
-          <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Preço</dt><dd class="mt-1 text-xl font-semibold text-slate-950"><%= format_price(@product.price_cents) %></dd></div>
+          <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500"><%= @product.seller.quote_only? ? "Venda" : "Preço" %></dt><dd class="mt-1 text-xl font-semibold text-slate-950"><%= @product.seller.quote_only? ? "Sob encomenda" : format_price(@product.price_cents) %></dd></div>
           <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Estoque</dt><dd class="mt-1 text-xl font-semibold text-slate-950"><%= @product.stock_quantity %> un.</dd></div>
           <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Categoria</dt><dd class="mt-1 text-sm font-semibold text-slate-800"><%= @product.category&.breadcrumb_name || "Sem categoria" %></dd></div>
           <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Disponibilidade</dt><dd class="mt-1 text-sm font-semibold text-slate-800"><%= @product.availability_type.humanize %></dd></div>

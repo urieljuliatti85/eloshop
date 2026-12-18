@@ -1,0 +1,124 @@
+<% content_for :title, "#{@seller.name} — Feito com Amor" %>
+<% content_for :meta_description, "Conheça as peças em crochê feitas à mão pelo #{@seller.name}." %>
+<% content_for :canonical_url, seller_url(@seller.slug) %>
+<% content_for :structured_data do %><%= tag.script seller_breadcrumb_structured_data(@seller), type: "application/ld+json" %><% end %>
+<%
+  preview_root = Category.find_by(slug: "croche") || Category.find_by(slug: "sandrinha-preview-categories")
+  preview_order = %w[bolsas-acessorios colares-bijus decoracao-casa vestuario-xales amigurumis-presentes]
+  categories = if preview_root
+    preview_root.children.where(active: true).sort_by { |category| preview_order.index(category.slug) || preview_order.size }
+  else
+    @products.filter_map(&:category).uniq(&:id)
+  end
+  category_icons = {
+    "bolsas-acessorios" => "👜", "colares-bijus" => "📿",
+    "decoracao-casa" => "🌿", "vestuario-xales" => "🧣",
+    "amigurumis-presentes" => "🎁",
+    "sandrinha-bolsas-acessorios" => "👜", "sandrinha-colares-bijus" => "📿",
+    "sandrinha-decoracao-casa" => "🌿", "sandrinha-vestuario-xales" => "🧣",
+    "sandrinha-amigurumis-presentes" => "🎁"
+  }
+  product_art = {
+    "SANDRINHA-PREVIEW-01" => [ "#9C73A8", "#6C457A", "📿" ],
+    "SANDRINHA-PREVIEW-02" => [ "#C96F5E", "#E39B8B", "👜" ],
+    "SANDRINHA-PREVIEW-03" => [ "#6B8258", "#DCE5D5", "🌿" ],
+    "SANDRINHA-PREVIEW-04" => [ "#D9A05B", "#F0CEA0", "🧶" ],
+    "SANDRINHA-PREVIEW-05" => [ "#B8977E", "#E8DDD3", "🧺" ],
+    "SANDRINHA-PREVIEW-06" => [ "#C96F5E", "#9C73A8", "🧣" ]
+  }
+  products = @products.to_a
+  preview_products, regular_products = products.partition { |product| product_art.key?(product.sku) }
+  products = preview_products.sort_by { |product| product_art.keys.index(product.sku) } + regular_products
+%>
+<%= custom_atelier_shell(@seller) do %>
+  <main id="conteudo">
+    <% if seller_preparing_to_sell?(@seller) %><p class="notice" role="status">Este ateliê está se preparando para começar a vender. Salve as peças nos favoritos para voltar a elas depois.</p><% end %>
+    <% if @seller.notice_text.present? %><p class="notice notice-seller" role="status"><%= @seller.notice_text %></p><% end %>
+
+    <section class="hero" id="inicio">
+      <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 8.8c0 4.2-8.4 10-8.4 10s-8.4-5.8-8.4-10a4.3 4.3 0 0 1 8.4-1.2 4.3 4.3 0 0 1 8.4 1.2Z"/></svg>Ateliê artesanal · Feito com amor</p>
+        <h1><%= @seller.name %></h1>
+        <p class="hero-description">Peças exclusivas em crochê, tecidas ponto a ponto com carinho e calma. Cada criação traz o aconchego do feito à mão para vestir você e aquecer o seu lar.</p>
+        <div class="actions"><a class="button" href="#produtos">Ver Coleção <span aria-hidden="true">→</span></a><a class="button secondary" href="#encomendas">Fazer Encomenda</a></div>
+        <div class="hero-socials">
+          <% if @seller.instagram_handle.present? %>
+            <%= link_to seller_instagram_url(@seller), target: "_blank", rel: "noopener nofollow", aria: { label: "Instagram @#{@seller.instagram_handle}" } do %><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" class="filled"/></svg><span>@<%= @seller.instagram_handle %></span><% end %>
+          <% end %>
+          <% if @seller.whatsapp_number.present? %>
+            <% whatsapp_display = @seller.whatsapp_number.sub(/\A(55)(\d{2})(\d{5})(\d{4})\z/, "+\\1 (\\2) \\3-\\4") %>
+            <%= link_to seller_whatsapp_url(@seller), target: "_blank", rel: "noopener nofollow", aria: { label: "WhatsApp #{@seller.whatsapp_number}" } do %><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3 20l1.2-4.8a8.2 8.2 0 1 1 16-3.5Z"/><path d="M8.2 7.8c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4 0 .6.4.8 1 1.4 1.8 1.8.2.1.4.1.6-.1l.6-.7c.2-.2.4-.2.6-.1l1.5.7c.3.1.4.3.4.5 0 .4-.2 1.1-.6 1.5-.4.4-1 .7-1.7.6-1-.1-2.3-.7-3.6-1.8-1.1-.9-1.9-2.1-2.1-3.1-.2-1 .2-1.8.5-2.2Z"/></svg><span><%= whatsapp_display %></span><% end %>
+          <% end %>
+        </div>
+      </div>
+      <%= image_tag "/ateliers/atelie-da-sandrinha/assets/logo-sandrinha-v2.png", alt: "Logo do Ateliê da Sandrinha: artesã fazendo crochê, cercada por fios e flores", class: "hero-logo", width: 600, height: 600, fetchpriority: "high" %>
+      </div>
+    </section>
+
+    <div class="braid-divider" aria-hidden="true"></div>
+
+    <section class="features" aria-label="Diferenciais do ateliê">
+      <div class="features-inner">
+      <div><span class="feature-icon heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.4 8.8c0 4.2-8.4 10-8.4 10s-8.4-5.8-8.4-10a4.3 4.3 0 0 1 8.4-1.2 4.3 4.3 0 0 1 8.4 1.2Z"/></svg></span><p><strong>100% Feito à Mão</strong><small>Cada ponto com carinho</small></p></div>
+      <div><span class="feature-icon leaf" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20c0-5 2-10 8-15-1 8-4 12-8 12M12 20C12 13 9 9 4 6c0 7 3 11 8 12M12 20v2"/></svg></span><p><strong>Fios de Algodão</strong><small>Maciez e durabilidade</small></p></div>
+      <div><span class="feature-icon needle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5-1 10-10-4-4L5 15l-1 5Z"/><path d="m13 6 4 4"/></svg></span><p><strong>Peças Personalizadas</strong><small>Suas cores favoritas</small></p></div>
+      <div><span class="feature-icon parcel" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8 12 3l9 5v11H3V8Z"/><path d="m3 8 9 5 9-5M12 13v6M8 5l9 5"/></svg></span><p><strong>Todo o Brasil</strong><small>Embalado com perfume</small></p></div>
+      </div>
+    </section>
+
+    <section class="categories" id="categorias" aria-labelledby="categories-title">
+      <h2 id="categories-title">Navegue por Categorias</h2>
+      <p>Escolha a peça perfeita para você ou para presentear</p>
+      <div class="category-list">
+        <a class="category-item" href="<%= products_path(seller: @seller.slug) %>"><span class="category-picture" aria-hidden="true">🧶</span><span>Todas</span></a>
+        <% categories.each do |category| %>
+          <a class="category-item" href="<%= products_path(seller: @seller.slug, category: category.slug) %>">
+            <span class="category-picture" aria-hidden="true"><%= category_icons.fetch(category.slug, "🧶") %></span>
+            <span><%= category.name %></span>
+          </a>
+        <% end %>
+      </div>
+    </section>
+
+    <section class="products" id="produtos" aria-labelledby="products-title">
+      <div class="section-heading"><div><h2 id="products-title">Peças em Crochê</h2><p>Modelos ilustrativos — consulte opções de encomenda</p></div></div>
+      <% if products.any? %>
+        <div class="product-grid">
+          <% products.each do |product| %>
+            <% art = product_art[product.sku] %>
+            <article class="product-card">
+              <div class="product-photo" style="--product-one: <%= art&.[](0) || "#F3E7DC" %>; --product-two: <%= art&.[](1) || "#EDE3F0" %>">
+                <% if product.main_image.attached? %><%= image_tag product.main_image.variant(Product::CARD_IMAGE_VARIANT), alt: product.name, loading: "lazy", width: 480, height: 480 %><% else %><span class="product-art" aria-hidden="true"><%= art&.last || "🧶" %></span><% end %>
+              </div>
+              <div class="product-info"><p class="product-category"><%= product.category&.name || "Crochê" %></p><h3><%= link_to product.name, product_path(product.seller, product.slug) %></h3><div class="product-bottom"><%= link_to "Pedir por encomenda", product_path(product.seller, product.slug), class: "product-action" %></div></div>
+            </article>
+          <% end %>
+        </div>
+      <% else %>
+        <p class="empty">Em breve, novas peças por aqui.</p>
+      <% end %>
+    </section>
+
+    <section class="about" id="sobre">
+      <div class="about-inner">
+      <div class="about-art" aria-hidden="true">
+        <svg viewBox="0 0 120 120" fill="none"><circle cx="60" cy="60" r="50" fill="#FFFDF9" stroke="#C96F5E" stroke-width="3" stroke-dasharray="6 4"/><circle cx="48" cy="68" r="18" fill="#C96F5E" opacity=".85"/><circle cx="72" cy="70" r="15" fill="#9C73A8" opacity=".85"/><path d="m30 36 58 50M90 36 32 86" stroke="#4A3525" stroke-width="4" stroke-linecap="round"/><path d="m39 44 44 36" stroke="#D9A05B" stroke-width="2" stroke-linecap="round"/></svg>
+        <p>“Cada ponto é um instante de paz que transformo em arte para o seu dia.”</p><strong>— Sandrinha</strong>
+      </div>
+      <div class="about-copy"><span class="eyebrow">Nossa História</span><h2>Sobre a Sandrinha</h2>
+        <p>O <strong>Ateliê da Sandrinha</strong> nasceu da alegria de sentar em silêncio com uma agulha, fios macios e o coração em paz. O que começou como um passatempo carinhoso para presentear família e amigas virou um cantinho cheio de cores e histórias.</p>
+        <p>Cada colar, bolsa ou peça de decoração é feita individualmente com fios de algodão selecionados, respeitando o tempo artesanal de cada ponto para que você receba não apenas um produto, mas um abraço em forma de crochê.</p>
+      </div>
+      </div>
+    </section>
+
+    <section class="order" id="encomendas">
+      <span class="order-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5h-5L7 21v-5H6.5A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M8 9h.01M12 9h.01M16 9h.01"/></svg></span><h2>Quer uma peça do seu jeitinho?</h2>
+      <p>Fazemos encomendas sob medida! Escolha a cor do fio, o tamanho e os detalhes — a Sandrinha prepara tudo com o maior carinho especialmente para você.</p>
+      <% if @seller.whatsapp_number.present? %><a class="button order-button" href="<%= seller_whatsapp_url(@seller, "Olá! Gostaria de pedir uma encomenda personalizada.") %>" target="_blank" rel="noopener nofollow">Pedir Encomenda Personalizada</a><% else %><a class="button order-button" href="#contato">Pedir Encomenda Personalizada</a><% end %>
+    </section>
+
+    <div class="braid-divider" aria-hidden="true"></div>
+  </main>
+<% end %>

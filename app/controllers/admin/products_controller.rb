@@ -33,7 +33,7 @@ module Admin
     end
 
     def new
-      @product = Product.new(seller: Seller.approved.first)
+      @product = Product.new(seller: Seller.find_by(slug: "atelie-da-sandrinha") || Seller.approved.first)
     end
 
     def create
