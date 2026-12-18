@@ -1,6 +1,8 @@
 <% made_to_order = product.availability_type_made_to_order? %>
+<% quick_entry = product.admin_quick_entry? %>
 <%= form_with model: [ :admin, product ], class: "admin-form", html: { novalidate: true }, data: { controller: "required-fields", action: "submit->required-fields#validate focusout->required-fields#touch input->required-fields#touch change->required-fields#touch" } do |form| %>
   <p class="text-xs text-slate-500"><span class="text-red-600" aria-hidden="true">*</span> Campo obrigatório</p>
+  <% if quick_entry %><p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Pré-cadastro: você pode salvar a peça com informações básicas. Ao abrir as vendas, os campos obrigatórios voltam automaticamente.</p><% end %>
 
   <% if product.errors.any? %>
     <div class="admin-flash admin-flash--danger">
@@ -44,11 +46,15 @@
     <%= form.text_area :description, aria: field_error_aria(form, :description), class: "w-full" %><%= field_error(form, :description) %>
   </div>
 
-  <div>
-    <%= form.label :price do %>Preço (R$)<%= required_marker %><% end %>
-    <%= form.text_field :price, aria: field_error_aria(form, :price), value: price_field_value(form.object.price_cents),
-          inputmode: "decimal", placeholder: "0,00", data: { controller: "price-input", action: "input->price-input#format", required_fields_target: "field" }, required: true, class: "w-full" %><%= field_error(form, :price) %>
-  </div>
+  <% unless product.seller&.quote_only? %>
+    <div>
+      <%= form.label :price do %>Preço (R$)<%= required_marker(visible: !quick_entry) %><% end %>
+      <%= form.text_field :price, aria: field_error_aria(form, :price), value: price_field_value(form.object.price_cents),
+            inputmode: "decimal", placeholder: "0,00", data: { controller: "price-input", action: "input->price-input#format", required_fields_target: "field" }, required: !quick_entry, class: "w-full" %><%= field_error(form, :price) %>
+    </div>
+  <% else %>
+    <p class="text-sm text-gray-600">Este ateliê recebe encomendas pelo WhatsApp; não informe preço.</p>
+  <% end %>
 
   <div>
     <%= form.label :currency, "Moeda" %>
@@ -78,26 +84,27 @@
   </div>
 
   <div>
-    <%= form.label :stock_quantity, "Estoque" %>
-    <%= form.number_field :stock_quantity, aria: field_error_aria(form, :stock_quantity), min: 0, max: (1 if product.availability_type_one_of_a_kind?), data: { required_fields_target: "field", max_when: "one_of_a_kind", max_limit: 1, max_message: "Peça única: use 0 ou 1." }, class: "w-full" %><%= field_error(form, :stock_quantity) %>
+    <%= form.label :stock_quantity do %>Estoque<%= required_marker(visible: !quick_entry) %><% end %>
+    <%= form.number_field :stock_quantity, aria: field_error_aria(form, :stock_quantity), min: 0, max: (1 if product.availability_type_one_of_a_kind?), required: !quick_entry, data: { required_fields_target: "field", max_when: "one_of_a_kind", max_limit: 1, max_message: "Peça única: use 0 ou 1." }, class: "w-full" %><%= field_error(form, :stock_quantity) %>
     <p class="text-sm text-gray-600">Ignorado para produtos sob encomenda. Peça única aceita no máximo 1.</p>
   </div>
 
   <div>
-    <%= form.label :production_time_min_days do %>Prazo de produção — mínimo (dias úteis)<%= required_marker(visible: made_to_order) %><% end %>
-    <%= form.number_field :production_time_min_days, aria: field_error_aria(form, :production_time_min_days), required: made_to_order, data: { required_fields_target: "field", required_when: "made_to_order" }, class: "w-full" %><%= field_error(form, :production_time_min_days) %>
+    <%= form.label :production_time_min_days do %>Prazo de produção — mínimo (dias úteis)<%= required_marker(visible: made_to_order && !quick_entry) %><% end %>
+    <%= form.number_field :production_time_min_days, aria: field_error_aria(form, :production_time_min_days), required: made_to_order && !quick_entry, data: { required_fields_target: "field", required_when: (!quick_entry && made_to_order) ? "made_to_order" : nil }, class: "w-full" %><%= field_error(form, :production_time_min_days) %>
   </div>
 
   <div>
-    <%= form.label :production_time_max_days do %>Prazo de produção — máximo (dias úteis)<%= required_marker(visible: made_to_order) %><% end %>
-    <%= form.number_field :production_time_max_days, aria: field_error_aria(form, :production_time_max_days), required: made_to_order, data: { required_fields_target: "field", required_when: "made_to_order" }, class: "w-full" %><%= field_error(form, :production_time_max_days) %>
+    <%= form.label :production_time_max_days do %>Prazo de produção — máximo (dias úteis)<%= required_marker(visible: made_to_order && !quick_entry) %><% end %>
+    <%= form.number_field :production_time_max_days, aria: field_error_aria(form, :production_time_max_days), required: made_to_order && !quick_entry, data: { required_fields_target: "field", required_when: (!quick_entry && made_to_order) ? "made_to_order" : nil }, class: "w-full" %><%= field_error(form, :production_time_max_days) %>
     <p class="text-sm text-gray-600">Obrigatório apenas para produtos sob encomenda.</p>
   </div>
 
-  <div>
-    <%= form.label :weight_grams do %>Peso para frete (gramas)<%= required_marker %><% end %>
-    <%= form.number_field :weight_grams, aria: field_error_aria(form, :weight_grams), min: 1, data: { required_fields_target: "field", publish_required: true }, class: "w-full" %><%= field_error(form, :weight_grams) %>
-  </div>
+  <% unless product.seller&.quote_only? %>
+    <div>
+      <%= form.label :weight_grams do %>Peso para frete (gramas)<%= required_marker %><% end %>
+      <%= form.number_field :weight_grams, aria: field_error_aria(form, :weight_grams), min: 1, data: { required_fields_target: "field", publish_required: true }, class: "w-full" %><%= field_error(form, :weight_grams) %>
+    </div>
 
   <div class="grid grid-cols-3 gap-3">
     <% { length_cm: "Comprimento", width_cm: "Largura", height_cm: "Altura" }.each do |field, label| %>
@@ -109,7 +116,9 @@
   </div>
 
   <p class="text-sm text-gray-600"><span class="text-red-600" aria-hidden="true">*</span> Peso, dimensões e o frete (ou frete grátis) são obrigatórios para <strong>publicar</strong>. Sem eles ainda é possível salvar como rascunho.</p>
+  <% end %>
 
+  <% unless product.seller&.quote_only? %>
   <fieldset class="rounded-xl border border-slate-200 p-4">
     <legend class="px-1 text-sm font-semibold text-slate-700">Frete deste produto</legend>
     <p class="text-sm text-gray-600">O valor é aplicado a cada unidade. Para publicar, defina o frete para o estado do ateliê ou marque frete grátis. A faixa para outros estados é opcional.</p>
@@ -151,6 +160,7 @@
       </span>
     </label>
   </fieldset>
+  <% end %>
 
   <div>
     <%= form.label :main_image, "Imagem principal" %>

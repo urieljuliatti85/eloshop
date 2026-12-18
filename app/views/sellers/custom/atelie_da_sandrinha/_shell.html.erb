@@ -1,0 +1,41 @@
+<% asset_version = Rails.public_path.join("ateliers/atelie-da-sandrinha/assets/site.css").mtime.to_i %>
+<% content_for :custom_atelier_page, "true" %>
+<% content_for :head do %><link rel="stylesheet" href="/ateliers/atelie-da-sandrinha/assets/site.css?v=<%= asset_version %>"><% end %>
+<div class="sandrinha">
+  <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+  <header class="store-header">
+    <div class="header-inner">
+    <a class="brand" href="<%= seller_path(seller.slug, anchor: "inicio") %>" aria-label="<%= seller.name %> — início">
+      <%= image_tag "/ateliers/atelie-da-sandrinha/assets/logo-sandrinha-v2.png", alt: "", width: 88, height: 88 %>
+      <span><strong><%= seller.name %></strong><small>Feito com amor</small></span>
+    </a>
+    <nav class="section-nav" aria-label="Navegação do ateliê">
+      <a href="<%= seller_path(seller.slug, anchor: "inicio") %>">Início</a>
+      <a href="<%= seller_path(seller.slug, anchor: "produtos") %>">Peças em Crochê</a>
+      <a href="<%= seller_path(seller.slug, anchor: "sobre") %>">Sobre a Sandrinha</a>
+      <a href="<%= seller_path(seller.slug, anchor: "encomendas") %>">Encomendas</a>
+      <a href="<%= seller_path(seller.slug, anchor: "contato") %>">Contato</a>
+    </nav>
+    <div class="utilities">
+      <%= link_to products_path(seller: seller.slug), class: "search-link", aria: { label: "Buscar peças do ateliê" } do %><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 4.2 4.2"/></svg><% end %>
+      <%= link_to cart_path, class: "bag-link", aria: { label: "Sacola" } do %>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>
+        <span class="bag-count"><%= Current.cart&.cart_items&.sum(:quantity) || 0 %></span>
+      <% end %>
+      <%= link_to wishlist_path, class: "favorites-link", aria: { label: "Favoritos" } do %><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 8.8c0 4.2-8.4 10-8.4 10s-8.4-5.8-8.4-10a4.3 4.3 0 0 1 8.4-1.2 4.3 4.3 0 0 1 8.4 1.2Z"/></svg><% end %>
+    </div>
+    </div>
+  </header>
+  <% if framed %><div class="product-frame"><%= content %></div><% else %><%= content %><% end %>
+  <footer class="store-footer" id="contato">
+    <div class="footer-inner">
+    <div class="footer-brand"><%= image_tag "/ateliers/atelie-da-sandrinha/assets/logo-sandrinha-v2.png", alt: "", width: 64, height: 64 %><span><strong><%= seller.name %></strong><small>Feito com amor</small></span></div>
+    <nav aria-label="Links do ateliê"><a href="<%= seller_path(seller.slug, anchor: "inicio") %>">Início</a><a href="<%= seller_path(seller.slug, anchor: "produtos") %>">Peças em Crochê</a><a href="<%= seller_path(seller.slug, anchor: "sobre") %>">Sobre a Sandrinha</a><a href="<%= products_path %>">EloShop</a></nav>
+    <div class="footer-social"><strong>Acompanhe o ateliê</strong>
+      <% if seller.instagram_handle.present? %><a href="<%= seller_instagram_url(seller) %>" target="_blank" rel="noopener nofollow">Instagram: @<%= seller.instagram_handle %></a><% end %>
+      <% if seller.whatsapp_number.present? %><a href="<%= seller_whatsapp_url(seller) %>" target="_blank" rel="noopener nofollow">WhatsApp</a><% end %>
+    </div>
+    <small class="copyright">© <%= Time.current.year %> <%= seller.name %> · Feito com amor</small>
+    </div>
+  </footer>
+</div>

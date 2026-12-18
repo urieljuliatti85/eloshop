@@ -26,6 +26,7 @@ class Product < ApplicationRecord
   MAIN_IMAGE_MAX_BYTES = 5.megabytes
   MAIN_IMAGE_ALLOWED_CONTENT_TYPES = %w[image/png image/jpeg image/webp].freeze
   IMAGES_MAX_COUNT = 2
+  ADMIN_QUICK_ENTRY_CUSTOM_PAGE = "atelie_da_sandrinha".freeze
 
   # Limiar de alerta no dashboard do admin — só para produtos com estoque
   # físico rastreável (availability_type standard); não se aplica a
@@ -109,6 +110,8 @@ class Product < ApplicationRecord
 
   before_validation :assign_slug, if: -> { slug.blank? && name.present? }
   before_validation :assign_sku, if: -> { sku.blank? && name.present? }
+  before_validation :apply_quote_only_defaults, if: -> { seller&.quote_only? }
+  before_validation :apply_admin_quick_entry_defaults, if: :quick_entry_validation?
 
   validates :name, presence: true
   validates :slug, presence: true, uniqueness: { scope: :seller_id }
@@ -119,7 +122,7 @@ class Product < ApplicationRecord
   validates :price_cents, numericality: { greater_than_or_equal_to: 0 }
   # Vazio não é "não é um número": a pessoa só apagou o valor, e a mensagem
   # diz o que pôr no lugar. Vazio continua sendo erro (não vira 0 sozinho).
-  validates :stock_quantity, presence: { message: "precisa ser informado (use 0 se ainda não tiver peças prontas)" }
+  validates :stock_quantity, presence: { message: "precisa ser informado (use 0 se ainda não tiver peças prontas)" }, unless: :quick_entry_validation?
   validates :stock_quantity, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :weight_grams, :length_cm, :width_cm, :height_cm,
             numericality: { greater_than: 0 }, allow_nil: true
@@ -154,7 +157,7 @@ class Product < ApplicationRecord
   # validação, ela recairia sobre todo `save` de produto publicado —
   # inclusive a baixa de estoque de uma venda, que não tem nada a ver com
   # frete e passaria a falhar em catálogo legado.
-  validate :shippable_dimensions_for_publication, on: :publication
+  validate :shippable_dimensions_for_publication, on: :publication, unless: -> { seller&.quote_only? }
 
   # Categoria é como o cliente encontra a peça (§14): sem ela o produto some
   # dos filtros e das seções da home. Mesma lógica do peso — exigida para
@@ -166,13 +169,13 @@ class Product < ApplicationRecord
   # valor próprio, o checkout cairia na tabela interna, um palpite da
   # plataforma que não bate com o custo real da etiqueta. Mesma lógica do
   # peso: exigido só para publicar, para não quebrar o catálogo já publicado.
-  validate :seller_defined_shipping_for_publication, on: :publication
+  validate :seller_defined_shipping_for_publication, on: :publication, unless: -> { seller&.quote_only? }
 
   validates :stock_quantity, numericality: { less_than_or_equal_to: 1, message: "deve ser 0 ou 1 numa peça única" },
             allow_nil: true, if: :availability_type_one_of_a_kind?
   validates :production_time_min_days, :production_time_max_days,
-            presence: true, numericality: { greater_than: 0 }, if: :availability_type_made_to_order?
-  validate :production_time_range_valid, if: :availability_type_made_to_order?
+            presence: true, numericality: { greater_than: 0 }, if: :production_time_required?
+  validate :production_time_range_valid, if: :production_time_required?
 
   validate :availability_type_immutable_while_has_variants, if: :availability_type_changed?
   validate :seller_immutable_after_sale, if: :seller_id_changed?
@@ -443,7 +446,29 @@ class Product < ApplicationRecord
     photos
   end
 
+  def admin_quick_entry?
+    seller&.custom_page == ADMIN_QUICK_ENTRY_CUSTOM_PAGE && !PlatformSetting.sales_open?
+  end
+
   private
+
+  def quick_entry_validation?
+    admin_quick_entry? && validation_context != :publication
+  end
+
+  def production_time_required?
+    availability_type_made_to_order? && !quick_entry_validation?
+  end
+
+  def apply_quote_only_defaults
+    self.price_cents = 0
+    self.currency = "BRL" if currency.blank?
+  end
+
+  def apply_admin_quick_entry_defaults
+    self.stock_quantity = 0 if stock_quantity.nil?
+    self.min_order_quantity = 1 if min_order_quantity.nil?
+  end
 
   # Produto sob encomenda não depende de estoque físico. Produto com variantes
   # (Fase 9) nunca é comprado "cru" — a decisão passa sempre pela variante
