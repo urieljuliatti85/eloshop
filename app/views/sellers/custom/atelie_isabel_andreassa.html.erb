@@ -1,0 +1,132 @@
+<% content_for :title, "#{@seller.name} — Pintura em Tecido | Ateliê na EloShop" %>
+<% content_for :meta_description, "#{@seller.name}: pintura em tecido, peças exclusivas e arte feita à mão. Conheça as peças na EloShop." %>
+<% content_for :canonical_url, seller_url(@seller.slug) %>
+<% content_for :structured_data do %>
+  <%= tag.script seller_breadcrumb_structured_data(@seller), type: "application/ld+json" %>
+<% end %>
+<%
+  # Enquanto a página é só de orçamento (Seller::QUOTE_ONLY_PAGES), o preço não aparece; ao sair de lá, volta sozinho.
+  quote_only = @seller.quote_only?
+  icon = "sellers/custom/atelie_isabel_andreassa/icon"
+  count = @products.size
+  testimonials = [
+    [ "O trabalho artesanal tem uma beleza que vai além dos olhos. São detalhes que transformam ambientes e tornam presentes ainda mais especiais.", "UMA EXPERIÊNCIA ESPECIAL" ],
+    [ "É maravilhoso encontrar peças feitas com tanta delicadeza. Cada detalhe demonstra cuidado, criatividade e dedicação.", "CARINHO COMPARTILHADO" ],
+    [ "Presentear com algo feito à mão é oferecer algo único. Uma lembrança que permanece e carrega significado.", "AFETO EM CADA PEÇA" ]
+  ]
+%>
+
+<%= custom_atelier_shell(@seller) do %>
+<div id="conteudo">
+  <% if seller_preparing_to_sell?(@seller) %>
+    <p class="notice" role="status">Este ateliê está se preparando para começar a vender. Salve as peças nos favoritos para voltar a elas depois.</p>
+  <% end %>
+  <% if @seller.notice_text.present? %>
+    <p class="notice notice-seller" role="status"><%= @seller.notice_text %></p>
+  <% end %>
+
+  <section class="hero" id="inicio">
+    <span class="ornament ornament-a" aria-hidden="true">❀</span>
+    <span class="ornament ornament-b" aria-hidden="true">✿</span>
+    <div class="hero-copy">
+      <span class="eyebrow reveal">ATELIÊ ISABEL ANDREASSA · FEITO À MÃO</span>
+      <h1 class="reveal">Pintura em tecido<br><em>feita à mão.</em></h1>
+      <p class="hero-description reveal">Cada peça conta uma história. Descubra peças pintadas em tecido, criadas com delicadeza, criatividade e amor por cada detalhe.</p>
+      <div class="hero-actions reveal"><a class="button" href="#colecao">Descubra nossas peças <span>↗</span></a><a class="text-link" href="#sobre">Conheça o ateliê</a></div>
+      <div class="social reveal">
+        <% if @seller.whatsapp_number.present? %><a href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render icon, name: "whatsapp" %>WhatsApp</a><% end %>
+        <% if @seller.instagram_handle.present? %><a href="<%= seller_instagram_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render icon, name: "instagram" %>Instagram</a><% end %>
+      </div>
+    </div>
+    <div class="hero-art reveal">
+      <img src="/ateliers/atelie-isabel-andreassa/assets/logo.webp" alt="Logo do <%= @seller.name %>" width="2048" height="2048" fetchpriority="high" decoding="async">
+    </div>
+    <div class="scroll-indicator"><span></span> ROLE PARA DESCOBRIR</div>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>ARTE FEITA À MÃO</span><b>✿</b><span>PEÇAS EXCLUSIVAS</span><b>✿</b><span>CARINHO EM CADA DETALHE</span><b>✿</b><span>PINTURA EM TECIDO</span><b>✿</b><span>ARTE FEITA À MÃO</span><b>✿</b><span>PEÇAS EXCLUSIVAS</span><b>✿</b></div></div>
+
+  <section class="intro section" id="sobre">
+    <div class="intro-label reveal"><span class="number">01 /</span> UM POUCO SOBRE NÓS</div>
+    <div class="intro-content reveal"><h2>Não são apenas peças.<br>São pequenos gestos de <em>beleza e afeto.</em></h2><p>Nosso trabalho nasce da paixão pela pintura em tecido e pela liberdade de criar. Cada peça é desenvolvida individualmente, respeitando o tempo, os materiais e a beleza única do trabalho manual.</p><a class="text-link" href="#personalizados">Descubra nossa essência ↗</a></div>
+    <span class="intro-flower" aria-hidden="true">✿</span>
+  </section>
+
+  <section class="collections section" id="colecao" aria-labelledby="colecao-titulo">
+    <div class="section-heading reveal"><div><h2 id="colecao-titulo">Pintura em tecido para <em>encantar.</em></h2></div><p>Encontre detalhes especiais para sua casa, presentes e momentos inesquecíveis.</p></div>
+    <% if @products.any? %>
+      <div class="toolbar">
+        <span id="productCount"><%= pluralize(count, "peça selecionada", plural: "peças selecionadas") %></span>
+        <label class="sr-only" for="sort">Ordenar peças</label>
+        <select id="sort">
+          <option value="default">Ordenar por: Destaques</option>
+          <% unless quote_only %><option value="low">Menor preço</option><option value="high">Maior preço</option><% end %>
+          <option value="name">Nome</option>
+        </select>
+      </div>
+      <div class="products" id="products">
+        <% @products.each do |product| %>
+          <% available = product_shown_as_available?(product) %>
+          <article class="product reveal" data-price="<%= quote_only ? 0 : product.starting_price_cents %>" data-name="<%= product.name %>">
+            <div class="product-image product-<%= %w[one two three four][product.id % 4] %>">
+              <% if product.availability_type_one_of_a_kind? %><span class="tag">PEÇA ÚNICA</span>
+              <% elsif product.availability_type_made_to_order? %><span class="tag">SOB ENCOMENDA</span>
+              <% else %><span class="tag">FEITO À MÃO</span><% end %>
+              <%= link_to product_path(product.seller, product.slug), "aria-label": product.name do %>
+                <% if product.main_image.attached? %>
+                  <%= image_tag product.main_image.variant(Product::CARD_IMAGE_VARIANT), alt: product.name, class: "photo", loading: "lazy", width: 400, height: 400 %>
+                <% else %>
+                  <div class="fabric-piece"><span>✿</span><b><%= product.name %></b></div>
+                <% end %>
+              <% end %>
+              <% unless available || quote_only %>
+                <span class="soldout"><%= seller_not_accepting_orders?(product) ? "Ateliê em preparação" : "Indisponível" %></span>
+              <% end %>
+            </div>
+            <div class="product-info">
+              <span><%= (product.category&.name.presence || "Pintura em tecido").upcase %></span>
+              <h3><%= link_to product.name, product_path(product.seller, product.slug) %></h3>
+              <div class="product-bottom">
+                <% if quote_only %>
+                  <strong class="product-price-note">Sob orçamento</strong>
+                <% else %>
+                  <strong><% if product.has_variants? %><small>A partir de</small> <% end %><%= format_price(product.starting_price_cents) %></strong>
+                <% end %>
+                <%= link_to "Ver peça ↗", product_path(product.seller, product.slug) %>
+              </div>
+            </div>
+          </article>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="empty">Em breve, novas peças por aqui.</p>
+    <% end %>
+    <div class="products-footer"><%= link_to "Ver todas as peças ↗", products_path(seller: @seller.slug), class: "button button-outline" %></div>
+  </section>
+
+  <section class="editorial section" id="personalizados">
+    <div class="editorial-art reveal"><div class="paint-palette"><span class="palette-flower">✿</span><span class="palette-leaf">❧</span><span class="palette-script">feito à mão</span></div><span class="stamp">100%<br>FEITO À MÃO</span></div>
+    <div class="editorial-copy reveal"><span class="eyebrow">O VALOR DO ARTESANATO</span><h2>O encanto está naquilo que é <em>único.</em></h2><p>Cada pincelada carrega intenção. Cada escolha revela personalidade. Não produzimos apenas objetos: criamos peças que levam beleza, identidade e afeto para a vida das pessoas.</p>
+      <% if @seller.whatsapp_number.present? %><a href="<%= seller_whatsapp_url(@seller, "Olá! Quero fazer uma encomenda.") %>" target="_blank" rel="noopener nofollow" class="button">Faça uma encomenda ↗</a><% end %>
+    </div>
+  </section>
+
+  <section class="numbers section"><div class="number-item reveal"><strong data-count="100">100</strong><span>%</span><p>Dedicação em cada detalhe</p></div><div class="number-item reveal"><strong data-count="1">1</strong><p>Peça criada de cada vez</p></div><div class="number-item reveal"><strong>∞</strong><p>Possibilidades de criar</p></div></section>
+
+  <section class="testimonial section">
+    <span class="eyebrow">CARINHO QUE SE COMPARTILHA</span><div class="quote-mark" aria-hidden="true">“</div>
+    <blockquote id="quote"><%= testimonials.first[0] %></blockquote>
+    <span class="quote-author" id="quoteAuthor">— <%= testimonials.first[1] %></span>
+    <div class="quote-controls"><button id="prev" type="button" aria-label="Depoimento anterior">←</button><span id="quoteIndex">01 / 0<%= testimonials.size %></span><button id="next" type="button" aria-label="Próximo depoimento">→</button></div>
+    <div id="quote-source" hidden><% testimonials.each do |text, author| %><span data-quote="<%= author %>"><%= text %></span><% end %></div>
+  </section>
+
+  <section class="final-cta" id="contato"><div class="final-flower" aria-hidden="true">✿</div><span class="eyebrow">UM CONVITE ESPECIAL</span><h2>Leve um pouco de <em>encanto</em> para sua vida.</h2><p>Descubra a pintura em tecido criada com delicadeza, criatividade e muito carinho.</p>
+    <% if @seller.instagram_handle.present? %><a href="<%= seller_instagram_url(@seller) %>" target="_blank" rel="noopener nofollow" class="button">Conheça nossa coleção ↗</a><% end %>
+    <div class="social">
+      <% if @seller.whatsapp_number.present? %><a href="<%= seller_whatsapp_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render icon, name: "whatsapp" %>WhatsApp</a><% end %>
+      <% if @seller.instagram_handle.present? %><a href="<%= seller_instagram_url(@seller) %>" target="_blank" rel="noopener nofollow"><%= render icon, name: "instagram" %>Instagram</a><% end %>
+    </div>
+  </section>
+</div>
+<% end %>

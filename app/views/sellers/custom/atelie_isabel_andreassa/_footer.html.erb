@@ -1,0 +1,14 @@
+<footer class="footer">
+  <img src="/ateliers/atelie-isabel-andreassa/assets/logo.webp" alt="<%= seller.name %>" width="145" height="145" loading="lazy">
+  <p>Arte que encanta. Afeto que permanece.</p>
+  <div>
+    <% if seller.instagram_handle.present? %>
+      <a href="<%= seller_instagram_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_isabel_andreassa/icon", name: "instagram" %>Instagram</a>
+    <% end %>
+    <% if seller.whatsapp_number.present? %>
+      <a href="<%= seller_whatsapp_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_isabel_andreassa/icon", name: "whatsapp" %>WhatsApp</a>
+    <% end %>
+    <a href="<%= products_path %>">Loja EloShop</a>
+  </div>
+  <small>&copy; <%= Time.current.year %> <%= seller.name %>. Todos os direitos reservados.</small>
+</footer>

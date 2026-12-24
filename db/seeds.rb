@@ -511,5 +511,22 @@ attach_seed_image(helu, :about_image, "helu-sobre.png", [ 184, 147, 95 ], [ 243,
   attach_seed_image(piece, :main_image, "#{piece.slug}.png", color, [ 243, 238, 230 ])
 end
 
+# Ateliê com página própria (sellers/custom/atelie_isabel_andreassa), só para ver a página no
+# desenvolvimento. Vende só por orçamento enquanto estiver em Seller::QUOTE_ONLY_PAGES.
+isabel = Seller.find_or_initialize_by(slug: "atelie-isabel-andreassa")
+isabel.assign_attributes(name: "Ateliê Isabel Andreassa", owner_full_name: "Pessoa Ficticia", whatsapp_number: "5511999990002",
+                         instagram_handle: "atelieisabelfake")
+isabel.cpf = "52998224725" if isabel.cpf.blank?
+isabel.save!
+isabel.showcase! if isabel.showcased_at.blank?
+[ [ "Folhas de Outono", [ 181, 161, 126 ] ], [ "Jardim Delicado", [ 182, 170, 141 ] ],
+  [ "Flores de Primavera", [ 197, 169, 160 ] ], [ "Encanto Floral", [ 167, 161, 129 ] ] ].each_with_index do |(name, color), index|
+  piece = isabel.products.find_or_initialize_by(sku: "ISABEL-#{index + 1}")
+  piece.assign_attributes(name: name, description: "#{name}, pintura em tecido feita à mão.", price_cents: 0, currency: "BRL",
+                          stock_quantity: 5, status: "active", category: acessorios)
+  piece.save!
+  attach_seed_image(piece, :main_image, "#{piece.slug}.png", color, [ 243, 238, 230 ])
+end
+
 # Armarinhos e insumos locais de demonstração: nunca carregados em produção.
 load Rails.root.join("db/seeds/armarinhos.rb").to_s

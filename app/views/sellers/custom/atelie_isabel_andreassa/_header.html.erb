@@ -1,0 +1,19 @@
+<header class="header" id="header">
+  <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="isabel-menu">☰</button>
+  <nav class="nav" id="isabel-menu" aria-label="Navegação do ateliê">
+    <a href="<%= seller_path(seller.slug, anchor: "inicio") %>">Início</a>
+    <a href="<%= seller_path(seller.slug, anchor: "colecao") %>">Coleções</a>
+    <a href="<%= seller_path(seller.slug, anchor: "sobre") %>">O Ateliê</a>
+    <a href="<%= seller_path(seller.slug, anchor: "personalizados") %>">Personalizados</a>
+    <a href="<%= seller_path(seller.slug, anchor: "contato") %>">Contato</a>
+  </nav>
+  <div class="header-actions">
+    <% if seller.whatsapp_number.present? %>
+      <a aria-label="WhatsApp" href="<%= seller_whatsapp_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_isabel_andreassa/icon", name: "whatsapp" %></a>
+    <% end %>
+    <% if seller.instagram_handle.present? %>
+      <a aria-label="Instagram" href="<%= seller_instagram_url(seller) %>" target="_blank" rel="noopener nofollow"><%= render "sellers/custom/atelie_isabel_andreassa/icon", name: "instagram" %></a>
+    <% end %>
+    <a class="header-cta" href="<%= seller_path(seller.slug, anchor: "colecao") %>">Explorar peças <span>↗</span></a>
+  </div>
+</header>
